@@ -5,8 +5,10 @@ snapshots["cleanup-editor integration: unreferenced control blocks without a doc
 `<section tabindex="1">
   <div>
     <h1>
-      cleanup.unreferencedDataTypes.title
-          (0)
+      <span>
+        cleanup.unreferencedDataTypes.title
+            (0)
+      </span>
       <abbr slot="action">
         <mwc-icon-button
           icon="info"
@@ -15,34 +17,36 @@ snapshots["cleanup-editor integration: unreferenced control blocks without a doc
         </mwc-icon-button>
       </abbr>
     </h1>
-    <mwc-icon-button-toggle
-      class="filter t-lnode-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="filter t-do-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="filter t-da-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="filter t-enum-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
+    <div class="filters">
+      <mwc-icon-button-toggle
+        class="filter t-lnode-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="filter t-do-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="filter t-da-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="filter t-enum-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+    </div>
     <filtered-list
       class="cleanup-list"
       multi=""

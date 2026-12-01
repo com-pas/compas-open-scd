@@ -471,8 +471,10 @@ export class CleanupDataTypes extends LitElement {
     return html`
       <div>
         <h1>
-          ${get('cleanup.unreferencedDataTypes.title')}
-          (${this.unreferencedDataTypes.length})
+          <span>
+            ${get('cleanup.unreferencedDataTypes.title')}
+            (${this.unreferencedDataTypes.length})
+          </span>
           <abbr slot="action">
             <mwc-icon-button
               icon="info"
@@ -481,10 +483,12 @@ export class CleanupDataTypes extends LitElement {
             </mwc-icon-button>
           </abbr>
         </h1>
-        ${this.renderFilterIconButton('LNodeType')}
-        ${this.renderFilterIconButton('DOType')}
-        ${this.renderFilterIconButton('DAType')}
-        ${this.renderFilterIconButton('EnumType')}
+        <div class="filters">
+          ${this.renderFilterIconButton('LNodeType')}
+          ${this.renderFilterIconButton('DOType')}
+          ${this.renderFilterIconButton('DAType')}
+          ${this.renderFilterIconButton('EnumType')}
+        </div>
         <filtered-list multi class="cleanup-list"
           >${Array.from(
             this.unreferencedDataTypes.map(type => this.renderListItem(type))
@@ -525,6 +529,28 @@ export class CleanupDataTypes extends LitElement {
       flex: 1;
       flex-direction: column;
       min-height: 0;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    h1 > span {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    h1 > abbr {
+      flex: none;
+    }
+
+    .filters {
+      display: flex;
+      flex: none;
     }
 
     @media (max-width: 1200px) {

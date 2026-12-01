@@ -5,8 +5,10 @@ snapshots["Cleanup: DataTypes Container without a doc loaded looks like the late
 `<section tabindex="1">
   <div>
     <h1>
-      cleanup.unreferencedDataTypes.title
-          (0)
+      <span>
+        cleanup.unreferencedDataTypes.title
+            (0)
+      </span>
       <abbr slot="action">
         <mwc-icon-button
           icon="info"
@@ -15,34 +17,36 @@ snapshots["Cleanup: DataTypes Container without a doc loaded looks like the late
         </mwc-icon-button>
       </abbr>
     </h1>
-    <mwc-icon-button-toggle
-      class="filter t-lnode-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="filter t-do-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="filter t-da-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="filter t-enum-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
+    <div class="filters">
+      <mwc-icon-button-toggle
+        class="filter t-lnode-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="filter t-do-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="filter t-da-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="filter t-enum-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+    </div>
     <filtered-list
       class="cleanup-list"
       multi=""
@@ -77,8 +81,10 @@ snapshots["Cleanup: DataTypes Container With a test file loaded looks like the l
 `<section tabindex="1">
   <div>
     <h1>
-      Unreferenced Data Types
-          (9)
+      <span>
+        Unreferenced Data Types
+            (9)
+      </span>
       <abbr slot="action">
         <mwc-icon-button
           icon="info"
@@ -87,34 +93,36 @@ snapshots["Cleanup: DataTypes Container With a test file loaded looks like the l
         </mwc-icon-button>
       </abbr>
     </h1>
-    <mwc-icon-button-toggle
-      class="filter t-lnode-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="filter t-do-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="filter t-da-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="filter t-enum-type-filter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
+    <div class="filters">
+      <mwc-icon-button-toggle
+        class="filter t-lnode-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="filter t-do-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="filter t-da-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="filter t-enum-type-filter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+    </div>
     <filtered-list
       class="cleanup-list"
       multi=""

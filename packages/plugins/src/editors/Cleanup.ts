@@ -61,5 +61,18 @@ export default class Cleanup extends LitElement {
         grid-column: 1 / -1;
       }
     }
+
+    /* The control-block title is the long one, so that column gets the extra width. */
+    @container (min-width: 1060px) and (max-width: 1579px) {
+      .cleanup {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      }
+    }
+
+    @container (min-width: 1580px) {
+      .cleanup {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1fr);
+      }
+    }
   `;
 }

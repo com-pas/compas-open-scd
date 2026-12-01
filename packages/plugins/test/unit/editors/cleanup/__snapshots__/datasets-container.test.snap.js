@@ -5,8 +5,10 @@ snapshots["Cleanup: Datasets Container without a doc loaded looks like the lates
 `<section tabindex="0">
   <div>
     <h1>
-      cleanup.unreferencedDataSets.title
-          (0)
+      <span>
+        cleanup.unreferencedDataSets.title
+            (0)
+      </span>
       <abbr slot="action">
         <mwc-icon-button
           icon="info"
@@ -39,8 +41,10 @@ snapshots["Cleanup: Datasets Container with a test file loaded looks like the la
 `<section tabindex="0">
   <div>
     <h1>
-      Unreferenced Datasets
-          (2)
+      <span>
+        Unreferenced Datasets
+            (2)
+      </span>
       <abbr slot="action">
         <mwc-icon-button
           icon="info"

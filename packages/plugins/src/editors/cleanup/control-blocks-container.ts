@@ -297,8 +297,10 @@ export class CleanupControlBlocks extends LitElement {
     return html`
       <div>
         <h1>
-          ${get('cleanup.unreferencedControls.title')}
-          (${unreferencedCBs.length})
+          <span>
+            ${get('cleanup.unreferencedControls.title')}
+            (${unreferencedCBs.length})
+          </span>
           <abbr slot="action">
             <mwc-icon-button
               icon="info"
@@ -307,10 +309,12 @@ export class CleanupControlBlocks extends LitElement {
             </mwc-icon-button>
           </abbr>
         </h1>
-        ${this.renderFilterIconButton('LogControl')}
-        ${this.renderFilterIconButton('ReportControl', false)}
-        ${this.renderFilterIconButton('GSEControl')}
-        ${this.renderFilterIconButton('SampledValueControl')}
+        <div class="filters">
+          ${this.renderFilterIconButton('LogControl')}
+          ${this.renderFilterIconButton('ReportControl', false)}
+          ${this.renderFilterIconButton('GSEControl')}
+          ${this.renderFilterIconButton('SampledValueControl')}
+        </div>
         <filtered-list multi class="cleanupList"
           >${Array.from(unreferencedCBs.map(cb => this.renderListItem(cb)))}
         </filtered-list>
@@ -357,6 +361,28 @@ export class CleanupControlBlocks extends LitElement {
       flex: 1;
       flex-direction: column;
       min-height: 0;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    h1 > span {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    h1 > abbr {
+      flex: none;
+    }
+
+    .filters {
+      display: flex;
+      flex: none;
     }
 
     @media (max-width: 1200px) {

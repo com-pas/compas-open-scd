@@ -158,8 +158,10 @@ export class CleanupDatasets extends LitElement {
     return html`
       <div>
         <h1>
-          ${get('cleanup.unreferencedDataSets.title')}
-          (${unreferencedDataSets.length})
+          <span>
+            ${get('cleanup.unreferencedDataSets.title')}
+            (${unreferencedDataSets.length})
+          </span>
           <abbr slot="action">
             <mwc-icon-button
               icon="info"
@@ -202,6 +204,23 @@ export class CleanupDatasets extends LitElement {
       flex: 1;
       flex-direction: column;
       min-height: 0;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    h1 > span {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    h1 > abbr {
+      flex: none;
     }
 
     @media (max-width: 1200px) {

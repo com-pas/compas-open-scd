@@ -5,8 +5,10 @@ snapshots["cleanup-editor integration: unreferenced control blocks without a doc
 `<section tabindex="1">
   <div>
     <h1>
-      cleanup.unreferencedControls.title
-          (0)
+      <span>
+        cleanup.unreferencedControls.title
+            (0)
+      </span>
       <abbr slot="action">
         <mwc-icon-button
           icon="info"
@@ -15,33 +17,35 @@ snapshots["cleanup-editor integration: unreferenced control blocks without a doc
         </mwc-icon-button>
       </abbr>
     </h1>
-    <mwc-icon-button-toggle
-      class="tLogControlFilter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="tReportControlFilter"
-      label="filter"
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="tGSEControlFilter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
-    <mwc-icon-button-toggle
-      class="tSampledValueControlFilter"
-      label="filter"
-      on=""
-      slot="graphic"
-    >
-    </mwc-icon-button-toggle>
+    <div class="filters">
+      <mwc-icon-button-toggle
+        class="tLogControlFilter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="tReportControlFilter"
+        label="filter"
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="tGSEControlFilter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+      <mwc-icon-button-toggle
+        class="tSampledValueControlFilter"
+        label="filter"
+        on=""
+        slot="graphic"
+      >
+      </mwc-icon-button-toggle>
+    </div>
     <filtered-list
       class="cleanupList"
       multi=""

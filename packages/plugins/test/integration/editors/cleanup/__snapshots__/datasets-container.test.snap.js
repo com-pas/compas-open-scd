@@ -5,8 +5,10 @@ snapshots["cleanup-editor integration: dataset removal without a doc loaded look
 `<section tabindex="0">
   <div>
     <h1>
-      cleanup.unreferencedDataSets.title
-          (0)
+      <span>
+        cleanup.unreferencedDataSets.title
+            (0)
+      </span>
       <abbr slot="action">
         <mwc-icon-button
           icon="info"
@@ -39,8 +41,10 @@ snapshots["cleanup-editor integration: dataset removal With a test file loaded l
 `<section tabindex="0">
   <div>
     <h1>
-      Unreferenced Datasets
-          (2)
+      <span>
+        Unreferenced Datasets
+            (2)
+      </span>
       <abbr slot="action">
         <mwc-icon-button
           icon="info"
