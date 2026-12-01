@@ -96,6 +96,14 @@ export const officialPlugins = [
     requireDoc: true,
   },
   {
+    name: 'Publisher (Beta)',
+    src: '/external-plugins/compas-oscd-plugins/oscd-publisher/index.js',
+    icon: 'publish',
+    activeByDefault: false,
+    kind: 'editor',
+    requireDoc: true,
+  },
+  {
     name: 'Communication Explorer',
     src: '/external-plugins/oscd-plugins/communication-explorer/0.0.32/index.js',
     icon: 'lan',

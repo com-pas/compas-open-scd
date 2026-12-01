@@ -1,6 +1,6 @@
 {
   "plugins": [
-     {
+    {
       "name": "engineering-wizard",
       "url": "https://transnetbw-openscd.github.io/compas-transnetbw-plugins/compas/plugins/engineering-wizard/2.3.0/index.js",
       "dest": "compas-transnetbw-plugins/plugins/engineering-wizard/index.js",
@@ -35,6 +35,12 @@
       "url": "https://transnetbw-openscd.github.io/compas-transnetbw-plugins/compas/plugins/location-manager/3.0.3/index.js",
       "dest": "compas-transnetbw-plugins/plugins/location-manager/index.js",
       "sha256": "8c12eeff8fd9e39c4501c2efb141852e9ad93de1c4257c549c76dc117afccb7f"
+    },
+    {
+      "name": "publisher",
+      "url": "https://com-pas.github.io/oscd-plugins/compas/plugins/oscd-publisher/1.0.0/index.js",
+      "dest": "compas-oscd-plugins/oscd-publisher/index.js",
+      "sha256": "ab47cd4b3e7292883119d7ab930f19a5ebb225c32ca67647c6db3089aba6fef9"
     }
   ]
 }
