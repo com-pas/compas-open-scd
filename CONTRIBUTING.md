@@ -5,6 +5,28 @@ Hi! We're really excited that you're interested in contributing to CoMPAS OpenSC
 The easiest way to get in touch is to join us on the [↗ Slack compas channel](https://lfenergy.slack.com). 
 If you say "hi" there we will be more than happy to help you find your way around this project.
 
+## Smaller tasks
+
+We do not open issues labeled `good first issue` or `up-for-grabs` in order to satisfy a badge. A small, fully described ticket is closed too quickly to stay on a list, and it is easy for an outside account to take only to collect a contribution record.
+
+If you are new to CoMPAS OpenSCD and want a small way in:
+
+- Read this guide and [DEVELOPMENT.md](DEVELOPMENT.md).
+- Add a test for behaviour that the suite does not cover yet.
+- Correct or extend the documentation.
+- Join an existing issue or pull request: reproduce the problem, or review the change.
+
+This follows the approach published by the curl project in [HELP-US.md, "Smaller tasks"](https://github.com/curl/curl/blob/master/docs/HELP-US.md#smaller-tasks).
+
+## Help wanted
+
+In the issue tracker we occasionally mark bugs with [help
+wanted](https://github.com/com-pas/compas-open-scd/labels/help%20wanted), as a sign that the
+bug is acknowledged to exist and that there is nobody known to work on this
+issue for the moment. Those are bugs that are fine to "grab" and provide a
+pull request for. The complexity level of these of course varies, so pick one
+that piques your interest.
+
 ## Non-Code Contributions
 
 You don't need to be a software developer to contribute to this effort!
