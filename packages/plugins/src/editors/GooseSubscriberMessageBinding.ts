@@ -53,24 +53,26 @@ export default class GooseSubscriberMessageBindingPlugin extends LitElement {
 
   render(): TemplateResult {
     return html`<div>
-      <mwc-formfield label="${get('subscription.goose.view.publisherView')}">
-        <mwc-radio
-          id="goosePublisherView"
-          name="view"
-          value="goose"
-          @click=${() =>
-            this.listDiv.dispatchEvent(newViewEvent(View.PUBLISHER))}
-        ></mwc-radio>
-      </mwc-formfield>
-      <mwc-formfield label="${get('subscription.goose.view.subscriberView')}">
-        <mwc-radio
-          id="gooseSubscriberView"
-          name="view"
-          value="ied"
-          @click=${() =>
-            this.listDiv.dispatchEvent(newViewEvent(View.SUBSCRIBER))}
-        ></mwc-radio>
-      </mwc-formfield>
+      <div class="view">
+        <mwc-formfield label="${get('subscription.goose.view.publisherView')}">
+          <mwc-radio
+            id="goosePublisherView"
+            name="view"
+            value="goose"
+            @click=${() =>
+              this.listDiv.dispatchEvent(newViewEvent(View.PUBLISHER))}
+          ></mwc-radio>
+        </mwc-formfield>
+        <mwc-formfield label="${get('subscription.goose.view.subscriberView')}">
+          <mwc-radio
+            id="gooseSubscriberView"
+            name="view"
+            value="ied"
+            @click=${() =>
+              this.listDiv.dispatchEvent(newViewEvent(View.SUBSCRIBER))}
+          ></mwc-radio>
+        </mwc-formfield>
+      </div>
       <div class="container">
         ${view == View.PUBLISHER
           ? html`<goose-list
@@ -105,6 +107,11 @@ export default class GooseSubscriberMessageBindingPlugin extends LitElement {
       flex-direction: column;
       flex: 1;
       min-height: 0;
+    }
+
+    .view {
+      display: flex;
+      flex: none;
     }
 
     .container {

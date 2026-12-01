@@ -3,23 +3,25 @@ export const snapshots = {};
 
 snapshots["Sampled Values Plugin in Publisher view initially the plugin looks like the latest snapshot"] = 
 `<div>
-  <mwc-formfield label="Publisher | Subscriber">
-    <mwc-radio
-      checked=""
-      id="smvPublisherView"
-      name="view"
-      value="smv"
-    >
-    </mwc-radio>
-  </mwc-formfield>
-  <mwc-formfield label="Subscriber | Publisher">
-    <mwc-radio
-      id="smvSubscriberView"
-      name="view"
-      value="ied"
-    >
-    </mwc-radio>
-  </mwc-formfield>
+  <div class="view">
+    <mwc-formfield label="Publisher | Subscriber">
+      <mwc-radio
+        checked=""
+        id="smvPublisherView"
+        name="view"
+        value="smv"
+      >
+      </mwc-radio>
+    </mwc-formfield>
+    <mwc-formfield label="Subscriber | Publisher">
+      <mwc-radio
+        id="smvSubscriberView"
+        name="view"
+        value="ied"
+      >
+      </mwc-radio>
+    </mwc-formfield>
+  </div>
   <div class="container">
     <smv-list class="row">
     </smv-list>
@@ -629,23 +631,25 @@ snapshots["Sampled Values Plugin in Publisher view when selecting a Sampled Valu
 
 snapshots["Sampled Values Plugin in Subscriber view initially the plugin looks like the latest snapshot"] = 
 `<div>
-  <mwc-formfield label="Publisher | Subscriber">
-    <mwc-radio
-      id="smvPublisherView"
-      name="view"
-      value="smv"
-    >
-    </mwc-radio>
-  </mwc-formfield>
-  <mwc-formfield label="Subscriber | Publisher">
-    <mwc-radio
-      checked=""
-      id="smvSubscriberView"
-      name="view"
-      value="ied"
-    >
-    </mwc-radio>
-  </mwc-formfield>
+  <div class="view">
+    <mwc-formfield label="Publisher | Subscriber">
+      <mwc-radio
+        id="smvPublisherView"
+        name="view"
+        value="smv"
+      >
+      </mwc-radio>
+    </mwc-formfield>
+    <mwc-formfield label="Subscriber | Publisher">
+      <mwc-radio
+        checked=""
+        id="smvSubscriberView"
+        name="view"
+        value="ied"
+      >
+      </mwc-radio>
+    </mwc-formfield>
+  </div>
   <div class="container">
     <ied-list
       class="row"
@@ -1127,23 +1131,25 @@ snapshots["Sampled Values Plugin in Subscriber view when selecting an IED and su
 
 snapshots["in Publisher view initially the plugin looks like the latest snapshot"] = 
 `<div>
-  <mwc-formfield label="subscription.smv.view.publisherView">
-    <mwc-radio
-      checked=""
-      id="smvPublisherView"
-      name="view"
-      value="smv"
-    >
-    </mwc-radio>
-  </mwc-formfield>
-  <mwc-formfield label="subscription.smv.view.subscriberView">
-    <mwc-radio
-      id="smvSubscriberView"
-      name="view"
-      value="ied"
-    >
-    </mwc-radio>
-  </mwc-formfield>
+  <div class="view">
+    <mwc-formfield label="subscription.smv.view.publisherView">
+      <mwc-radio
+        checked=""
+        id="smvPublisherView"
+        name="view"
+        value="smv"
+      >
+      </mwc-radio>
+    </mwc-formfield>
+    <mwc-formfield label="subscription.smv.view.subscriberView">
+      <mwc-radio
+        id="smvSubscriberView"
+        name="view"
+        value="ied"
+      >
+      </mwc-radio>
+    </mwc-formfield>
+  </div>
   <div class="container">
     <smv-list class="row">
     </smv-list>
@@ -1757,23 +1763,25 @@ snapshots["in Publisher view when selecting a Sampled Values message and you sub
 
 snapshots["in Subscriber view initially the plugin looks like the latest snapshot"] = 
 `<div>
-  <mwc-formfield label="Publisher | Subscriber">
-    <mwc-radio
-      id="smvPublisherView"
-      name="view"
-      value="smv"
-    >
-    </mwc-radio>
-  </mwc-formfield>
-  <mwc-formfield label="Subscriber | Publisher">
-    <mwc-radio
-      checked=""
-      id="smvSubscriberView"
-      name="view"
-      value="ied"
-    >
-    </mwc-radio>
-  </mwc-formfield>
+  <div class="view">
+    <mwc-formfield label="Publisher | Subscriber">
+      <mwc-radio
+        id="smvPublisherView"
+        name="view"
+        value="smv"
+      >
+      </mwc-radio>
+    </mwc-formfield>
+    <mwc-formfield label="Subscriber | Publisher">
+      <mwc-radio
+        checked=""
+        id="smvSubscriberView"
+        name="view"
+        value="ied"
+      >
+      </mwc-radio>
+    </mwc-formfield>
+  </div>
   <div class="container">
     <ied-list
       class="row"
