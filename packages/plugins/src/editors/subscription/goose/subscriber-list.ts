@@ -13,13 +13,9 @@ import '@material/mwc-list';
 import '@material/mwc-list/mwc-list-item';
 
 import '@compas-oscd/open-scd/dist/filtered-list.js';
-import {
-  identity,
-} from '@compas-oscd/open-scd/dist/foundation.js';
+import { identity } from '@compas-oscd/open-scd/dist/foundation.js';
 
-import {
-  createElement,
-} from '@compas-oscd/xml';
+import { createElement } from '@compas-oscd/xml';
 
 import {
   ComplexAction,
@@ -488,10 +484,5 @@ export class SubscriberList extends SubscriberListContainer {
 
   static styles = css`
     ${styles}
-
-    .wrapper {
-      height: 100vh;
-      overflow-y: scroll;
-    }
   `;
 }

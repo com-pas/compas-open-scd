@@ -90,7 +90,7 @@ export class OscdTooltip extends LitElement {
       font-size: 0.85em;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
       z-index: 6000;
-      max-width: 60vw;
+      max-width: 24rem;
       border: 1px solid rgba(255, 255, 255, 0.04);
       left: 0;
       top: 0;

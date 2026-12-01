@@ -327,7 +327,6 @@ export default class IedPlugin extends LitElement {
 
   static styles = css`
     :host {
-      width: 100vw;
       position: relative;
     }
 

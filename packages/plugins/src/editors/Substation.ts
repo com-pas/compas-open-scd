@@ -46,9 +46,5 @@ export default class SubstationPlugin extends LitElement {
       bottom: 32px;
       right: 32px;
     }
-
-    :host {
-      width: 100vw;
-    }
   `;
 }

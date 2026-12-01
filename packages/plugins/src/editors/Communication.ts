@@ -4,7 +4,10 @@ import { get } from 'lit-translate';
 import '@material/mwc-fab';
 
 import './communication/subnetwork-editor.js';
-import { newWizardEvent, isPublic } from '@compas-oscd/open-scd/dist/foundation.js';
+import {
+  newWizardEvent,
+  isPublic,
+} from '@compas-oscd/open-scd/dist/foundation.js';
 
 import { createElement } from '@compas-oscd/xml';
 
@@ -78,10 +81,6 @@ export default class CommunicationPlugin extends LitElement {
   }
 
   static styles = css`
-    :host {
-      width: 100vw;
-    }
-
     h1 {
       color: var(--mdc-theme-on-surface);
       font-family: 'Roboto', sans-serif;

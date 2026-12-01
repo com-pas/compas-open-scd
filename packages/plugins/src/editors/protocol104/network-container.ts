@@ -63,10 +63,6 @@ export class Network104Container extends Base104Container {
   }
 
   static styles = css`
-    :host {
-      width: 100vw;
-    }
-
     oscd-fab {
       position: fixed;
       bottom: 32px;

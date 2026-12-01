@@ -334,10 +334,6 @@ export default class TemplatesPlugin extends LitElement {
       right: 32px;
     }
 
-    :host {
-      width: 100vw;
-    }
-
     #containerTemplates {
       display: grid;
       grid-gap: 12px;

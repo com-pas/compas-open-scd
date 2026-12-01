@@ -24,7 +24,7 @@ import {
   ViewEvent,
 } from './protocol104/foundation/foundation.js';
 
-import './protocol104/dialogs/dialog-manager.js'
+import './protocol104/dialogs/dialog-manager.js';
 import { DialogManager } from './protocol104/dialogs/dialog-manager.js';
 
 /** Defining view outside the class, which makes it persistent. */
@@ -102,10 +102,6 @@ export default class Communication104Plugin extends LitElement {
   }
 
   static styles = css`
-    :host {
-      width: 100vw;
-    }
-
     section {
       padding: 8px 12px 16px;
     }

@@ -349,6 +349,14 @@ export class CleanupControlBlocks extends LitElement {
       flex: 1;
       flex-direction: column;
       justify-content: space-between;
+      min-height: 0;
+    }
+
+    section > div {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
     }
 
     @media (max-width: 1200px) {
@@ -402,8 +410,9 @@ export class CleanupControlBlocks extends LitElement {
     }
 
     filtered-list {
-      min-height: 20vh;
-      overflow-y: scroll;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
     }
 
     .tGSEControlFilter[on],

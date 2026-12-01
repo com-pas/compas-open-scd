@@ -618,7 +618,7 @@ export default class SingleLineDiagramPlugin extends LitElement {
 
     #substationSelector,
     #selectedSubstation {
-      width: 35vw;
+      width: 35%;
       margin: 0.67em 0 0 0.67em;
     }
 

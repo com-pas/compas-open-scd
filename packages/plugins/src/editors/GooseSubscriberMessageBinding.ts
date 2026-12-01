@@ -95,20 +95,30 @@ export default class GooseSubscriberMessageBindingPlugin extends LitElement {
 
   static styles = css`
     :host {
-      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    :host > div {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
     }
 
     .container {
       display: flex;
+      flex: 1;
+      min-height: 0;
       padding: 8px 6px 16px;
-      height: 86vh;
     }
 
     .row {
       flex: 50%;
       margin: 0px 6px 0px;
       min-width: 300px;
-      height: 100%;
+      min-height: 0;
       overflow-y: scroll;
     }
   `;

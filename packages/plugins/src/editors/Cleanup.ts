@@ -30,34 +30,36 @@ export default class Cleanup extends LitElement {
     ${styles}
 
     :host {
-      width: 100vw;
-    }
-
-    @media (max-width: 799px) {
-      .cleanup {
-        flex-direction: column;
-      }
-    }
-
-    @media (min-width: 800px) {
-      .cleanup {
-        max-height: 60vh;
-      }
-    }
-
-    cleanup-datasets, cleanup-control-blocks, cleanup-data-types {
       display: flex;
-      flex: 1;
       flex-direction: column;
-      justify-content: space-between;
+      min-height: 0;
+      container-type: inline-size;
+    }
+
+    cleanup-datasets,
+    cleanup-control-blocks,
+    cleanup-data-types {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
     }
 
     .cleanup {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      flex: 1;
+      grid-template-columns: repeat(auto-fit, minmax(min(500px, 100%), 1fr));
+      grid-auto-rows: 1fr;
       gap: 20px;
+      min-height: 0;
       padding: 20px;
     }
-  }
+
+    /* Two panels fit, so the third takes the full next row. */
+    @container (max-width: 1579px) {
+      .cleanup > :last-child {
+        grid-column: 1 / -1;
+      }
+    }
   `;
 }
