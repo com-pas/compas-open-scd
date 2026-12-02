@@ -9,7 +9,31 @@ import '../../../../src/editors/subscription/fcda-binding-list.js';
 import { FcdaBindingList } from '../../../../src/editors/subscription/fcda-binding-list.js';
 
 import { SinonSpy, spy } from 'sinon';
-import { ListItem } from '@material/mwc-list/mwc-list-item.js';
+
+/** Wait until the filter menu has closed, instead of a fixed animation delay. */
+async function chooseFilter(
+  element: FcdaBindingList,
+  selector: '.filter-subscribed' | '.filter-not-subscribed'
+): Promise<void> {
+  const menu = element.actionsMenu;
+  if (menu.open) {
+    const closed = new Promise<void>(resolve =>
+      menu.addEventListener('closed', () => resolve(), { once: true })
+    );
+    menu.close();
+    await closed;
+  }
+
+  element.actionsMenuIcon.click();
+  await element.updateComplete;
+
+  const closed = new Promise<void>(resolve =>
+    menu.addEventListener('closed', () => resolve(), { once: true })
+  );
+  menu.querySelector<HTMLElement>(selector)!.click();
+  await closed;
+  await element.updateComplete;
+}
 
 describe('fcda-binding-list', () => {
   let parent: MockOpenSCD;
@@ -130,13 +154,7 @@ describe('fcda-binding-list', () => {
     });
 
     it('allows filtering of only not subscribed control blocks', async () => {
-      element.actionsMenuIcon.click();
-      await element.updateComplete;
-      (<ListItem>(
-        element.actionsMenu!.querySelector('.filter-subscribed')
-      ))!.click();
-      await new Promise(resolve => setTimeout(resolve, 200)); // await animation
-      await element.updateComplete;
+      await chooseFilter(element, '.filter-subscribed');
 
       const fcdaList = element.shadowRoot?.querySelector('filtered-list');
       const displayedElements = Array.from(
@@ -149,13 +167,7 @@ describe('fcda-binding-list', () => {
     });
 
     it('allows filtering of only subscribed control blocks', async () => {
-      element.actionsMenuIcon.click();
-      await element.updateComplete;
-      (<ListItem>(
-        element.actionsMenu!.querySelector('.filter-not-subscribed')
-      ))!.click();
-      await new Promise(resolve => setTimeout(resolve, 200)); // await animation
-      await element.updateComplete;
+      await chooseFilter(element, '.filter-not-subscribed');
 
       const fcdaList = element.shadowRoot?.querySelector('filtered-list');
       const displayedElements = Array.from(
@@ -168,21 +180,8 @@ describe('fcda-binding-list', () => {
     });
 
     it('allows filtering out of all subscribed control blocks', async () => {
-      element.actionsMenuIcon.click();
-      await element.updateComplete;
-      (<ListItem>(
-        element.actionsMenu!.querySelector('.filter-subscribed')
-      ))!.click();
-      await new Promise(resolve => setTimeout(resolve, 300)); // await animation
-      await element.updateComplete;
-
-      element.actionsMenuIcon.click();
-      await element.updateComplete;
-      (<ListItem>(
-        element.actionsMenu!.querySelector('.filter-not-subscribed')
-      ))!.click();
-      await new Promise(resolve => setTimeout(resolve, 300)); // await animation
-      await element.updateComplete;
+      await chooseFilter(element, '.filter-subscribed');
+      await chooseFilter(element, '.filter-not-subscribed');
 
       const fcdaList = element.shadowRoot?.querySelector('filtered-list');
       const displayedElements = Array.from(
@@ -246,13 +245,7 @@ describe('fcda-binding-list', () => {
     });
 
     it('allows filtering of only not subscribed control blocks', async () => {
-      element.actionsMenuIcon.click();
-      await element.updateComplete;
-      (<ListItem>(
-        element.actionsMenu!.querySelector('.filter-subscribed')
-      ))!.click();
-      await new Promise(resolve => setTimeout(resolve, 300)); // await animation
-      await element.updateComplete;
+      await chooseFilter(element, '.filter-subscribed');
 
       const fcdaList = element.shadowRoot?.querySelector('filtered-list');
       const displayedElements = Array.from(
@@ -265,13 +258,7 @@ describe('fcda-binding-list', () => {
     });
 
     it('allows filtering of only subscribed control blocks', async () => {
-      element.actionsMenuIcon.click();
-      await element.updateComplete;
-      (<ListItem>(
-        element.actionsMenu!.querySelector('.filter-not-subscribed')
-      ))!.click();
-      await new Promise(resolve => setTimeout(resolve, 300)); // await animation
-      await element.updateComplete;
+      await chooseFilter(element, '.filter-not-subscribed');
 
       const fcdaList = element.shadowRoot?.querySelector('filtered-list');
       const displayedElements = Array.from(
@@ -284,21 +271,8 @@ describe('fcda-binding-list', () => {
     });
 
     it('allows filtering out of all subscribed control blocks', async () => {
-      element.actionsMenuIcon.click();
-      await element.updateComplete;
-      (<ListItem>(
-        element.actionsMenu!.querySelector('.filter-subscribed')
-      ))!.click();
-      await new Promise(resolve => setTimeout(resolve, 300)); // await animation
-      await element.updateComplete;
-
-      element.actionsMenuIcon.click();
-      await element.updateComplete;
-      (<ListItem>(
-        element.actionsMenu!.querySelector('.filter-not-subscribed')
-      ))!.click();
-      await new Promise(resolve => setTimeout(resolve, 300)); // await animation
-      await element.updateComplete;
+      await chooseFilter(element, '.filter-subscribed');
+      await chooseFilter(element, '.filter-not-subscribed');
 
       const fcdaList = element.shadowRoot?.querySelector('filtered-list');
       const displayedElements = Array.from(

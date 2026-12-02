@@ -1,0 +1,4 @@
+# The snapshot loader matches a line feed after the snapshot marker.
+# A CRLF checkout leaves the body unescaped, and the first "#" truncates
+# the data URL, so every snapshot comparison throws SyntaxError.
+*.snap.js text eol=lf
