@@ -5,7 +5,12 @@ import '@compas-oscd/open-scd/addons/Wizards.js';
 import { OscdWizards } from '@compas-oscd/open-scd/addons/Wizards.js';
 
 import '../../../../src/editors/substation/voltage-level-editor.js';
-import { regexString, regExp, inverseRegExp } from '../../../foundation.js';
+import {
+  regexString,
+  regExp,
+  inverseRegExp,
+  invalidHtmlNumber,
+} from '../../../foundation.js';
 import { patterns } from '@compas-oscd/open-scd/dist/foundation.js';
 
 describe('voltage-level-editor wizarding integration', () => {
@@ -146,14 +151,11 @@ describe('voltage-level-editor wizarding integration', () => {
     });
     it('rejects edition for invalid inputs', async () => {
       await fc.assert(
-        fc.asyncProperty(
-          regexString(inverseRegExp.integer, 1),
-          async nomFreq => {
-            parent.wizardUI.inputs[3].value = nomFreq;
-            await new Promise(resolve => setTimeout(resolve, 0));
-            expect(parent.wizardUI.inputs[3].checkValidity()).to.be.false;
-          }
-        )
+        fc.asyncProperty(invalidHtmlNumber({ min: '1', max: '255' }), async numPhases => {
+          parent.wizardUI.inputs[3].value = numPhases;
+          await new Promise(resolve => setTimeout(resolve, 0));
+          expect(parent.wizardUI.inputs[3].checkValidity()).to.be.false;
+        })
       );
     });
   });

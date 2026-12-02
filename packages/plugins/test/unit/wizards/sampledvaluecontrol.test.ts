@@ -22,7 +22,7 @@ import {
   selectSampledValueControlWizard,
 } from '../../../src/wizards/sampledvaluecontrol.js';
 import fc, { integer } from 'fast-check';
-import { inverseRegExp, regExp, regexString } from '../../foundation.js';
+import { invalidHtmlNumber, regExp, regexString } from '../../foundation.js';
 import { WizardTextField } from '@compas-oscd/open-scd/dist/wizard-textfield.js';
 import { WizardCheckbox } from '@compas-oscd/open-scd/dist/wizard-checkbox.js';
 import { FinderList } from '@compas-oscd/open-scd/dist/finder-list.js';
@@ -150,7 +150,7 @@ describe('Wizards for SCL element SampledValueControl', () => {
       it('rejects smpRate attribute in case input is not unsigned int', async () => {
         await fc.assert(
           fc.asyncProperty(
-            regexString(inverseRegExp.uint, 1),
+            invalidHtmlNumber({ min: '0' }),
             async smpRate => {
               inputs[4].value = smpRate;
               await (<WizardTextField>inputs[4]).requestUpdate();
@@ -184,7 +184,7 @@ describe('Wizards for SCL element SampledValueControl', () => {
 
         await fc.assert(
           fc.asyncProperty(
-            regexString(inverseRegExp.uint, 1),
+            invalidHtmlNumber({ min: '0' }),
             async nofASDU => {
               input.value = nofASDU;
               await input.requestUpdate();

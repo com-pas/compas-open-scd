@@ -24,7 +24,7 @@ import {
   selectReportControlWizard,
   reportControlCopyToIedSelector,
 } from '../../../src/wizards/reportcontrol.js';
-import { inverseRegExp, regExp, regexString } from '../../foundation.js';
+import { invalidHtmlNumber, regExp, regexString } from '../../foundation.js';
 import { FinderList } from '@compas-oscd/open-scd/dist/finder-list.js';
 import { FilteredList } from '@compas-oscd/open-scd/dist/filtered-list.js';
 import { ListItemBase } from '@material/mwc-list/mwc-list-item-base';
@@ -110,7 +110,7 @@ describe('Wizards for SCL ReportControl element', () => {
       it('rejects bufTime attribute starting with not being a unsigned int', async () => {
         await fc.assert(
           fc.asyncProperty(
-            regexString(inverseRegExp.uint, 1),
+            invalidHtmlNumber({ min: '0' }),
             async bufTime => {
               inputs[6].value = bufTime;
               await (<WizardTextField>inputs[6]).requestUpdate();
@@ -143,7 +143,7 @@ describe('Wizards for SCL ReportControl element', () => {
         await input.requestUpdate();
 
         await fc.assert(
-          fc.asyncProperty(regexString(inverseRegExp.uint, 1), async intgPd => {
+          fc.asyncProperty(invalidHtmlNumber({ min: '0' }), async intgPd => {
             input.value = intgPd;
             await input.requestUpdate();
             expect(input.checkValidity()).to.be.false;

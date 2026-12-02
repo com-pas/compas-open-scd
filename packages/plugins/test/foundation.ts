@@ -23,6 +23,28 @@ export function regexString(
     .filter(char => re.test(char));
 }
 
+/**
+ * Strings an `<input type="number">` with these limits rejects.
+ * 
+ * HTML number inputs accept scientific notation such as "1e0" (= 1).
+ * inverseRegExp.integer treats the "e" as invalid, so fast-check sometimes
+ * produced a value a field (with min 1, max 255) accepts.
+ */
+export function invalidHtmlNumber(limits: {
+  min?: string;
+  max?: string;
+}): Arbitrary<string> {
+  return fc.string({ minLength: 1, maxLength: 12 }).filter(value => {
+    const probe = document.createElement('input');
+    probe.type = 'number';
+    probe.required = true;
+    if (limits.min !== undefined) probe.min = limits.min;
+    if (limits.max !== undefined) probe.max = limits.max;
+    probe.value = value;
+    return !probe.checkValidity();
+  });
+}
+
 export function ipV6(): Arbitrary<string> {
   const h16Arb = hexaString({ minLength: 1, maxLength: 4 });
   const ls32Arb = tuple(h16Arb, h16Arb).map(([a, b]) => `${a}:${b}`);

@@ -57,6 +57,12 @@ export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
         headless: true,
         devtools: false,
       },
+      createBrowserContext({ browser }) {
+        return browser.newContext({
+          locale: 'en-US',
+          timezoneId: 'UTC',
+        });
+      },
     }),
     // playwrightLauncher({ product: 'firefox' }),
     // playwrightLauncher({ product: 'webkit' }),
