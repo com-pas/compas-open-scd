@@ -555,10 +555,6 @@ export default class CompasVersionsPlugin extends LitElement {
       color: var(--base1);
     }
 
-    :host {
-      width: 100vw;
-    }
-
     h1 > nav,
     h1 > abbr > mwc-icon-button {
       float: right;
