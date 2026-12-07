@@ -1,0 +1,12 @@
+# One https://host per line, no path. Lines starting with # are ignored.
+# An empty file allows no extra script, style, image, media, or connect origins.
+# PluginHub loads provider plugins from the hosts in
+# https://github.com/openscd/oscd-plugins-registry/blob/main/providers.json
+# Every such host must be listed here, or that provider's scripts, stylesheets,
+# images, media, and JSON fetches (plugins.json) are blocked.
+https://com-pas.github.io
+https://ase-compas.github.io
+https://omicronenergyoss.github.io
+https://sprinteins.github.io
+# The logo for The SprintEins Provider is a GitHub-Avatar-Image:
+https://avatars.githubusercontent.com

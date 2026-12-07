@@ -16,12 +16,20 @@ RUN echo "deb http://deb.debian.org/debian sid main" > /etc/apt/sources.list.d/s
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
+COPY ./nginx/docker-entrypoint-csp.sh /docker-entrypoint-csp.sh
+RUN chmod 755 /docker-entrypoint-csp.sh
+
 USER 101
 
 COPY ./nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY ./nginx/security-headers.conf.template /etc/nginx/templates/security-headers.conf.template
+COPY ./nginx/csp-script-origins.txt /etc/nginx/csp-script-origins.txt
 COPY dist/. /usr/share/nginx/html
 
 ENV NGINX_PORT=8080
+ENTRYPOINT ["/docker-entrypoint-csp.sh"]
+# Setting ENTRYPOINT drops the CMD inherited from the nginx image.
+CMD ["nginx", "-g", "daemon off;"]
 
 VOLUME /etc/nginx/
 VOLUME /usr/share/nginx/html/cim

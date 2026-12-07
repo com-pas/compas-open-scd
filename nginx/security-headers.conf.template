@@ -1,0 +1,8 @@
+# worker-src blob: is only for ACE. The bundled editor sets
+# loadWorkerFromBlob true and starts its syntax worker from
+# URL.createObjectURL. The schema validator and ELK use a
+# same-origin script URL, which 'self' already allows.
+add_header Strict-Transport-Security "max-age=31536000" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' ${CSP_SCRIPT_ORIGINS}; style-src 'self' 'unsafe-inline' ${CSP_SCRIPT_ORIGINS}; img-src 'self' data: blob: ${CSP_SCRIPT_ORIGINS}; font-src 'self'; connect-src 'self' ${CSP_SCRIPT_ORIGINS}; media-src 'self' ${CSP_SCRIPT_ORIGINS}; worker-src 'self' blob:; manifest-src 'self'" always;
