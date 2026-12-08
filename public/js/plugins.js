@@ -33,7 +33,7 @@ export const officialPlugins = [
   },
   {
     name: 'Subscriber Data Binding',
-    src: '/oscd-plugins/editors/SubscriberDataBinding.js',
+    src: '/external-plugins/compas-oscd-plugins/oscd-subscriber-databinding/index.js',
     icon: 'link',
     activeByDefault: false,
     kind: 'editor',

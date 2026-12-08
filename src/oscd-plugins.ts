@@ -8,7 +8,6 @@ import { default as Protocol104 } from '@compas-oscd/plugins/dist/editors/Protoc
 import { default as Templates } from '@compas-oscd/plugins/dist/editors/Templates.js';
 import { default as Cleanup } from '@compas-oscd/plugins/dist/editors/Cleanup.js';
 import { default as SubscriberMessageBinding } from '@omicronenergy/oscd-editor-subscriber-msgbinding';
-import { default as SubscriberDataBinding } from '@omicronenergy/oscd-editor-subscriber-databinding';
 // validator plugins
 import { default as ValidateSchema } from '@compas-oscd/plugins/dist/validators/ValidateSchema.js';
 import { default as ValidateTemplates } from '@compas-oscd/plugins/dist/validators/ValidateTemplates.js';
@@ -26,7 +25,6 @@ export enum OscdPluginSrc {
   Substation = '/oscd-plugins/editors/Substation.js',
   SingleLineDiagram = '/oscd-plugins/editors/SingleLineDiagram.js',
   SubscriberMessageBinding = '/oscd-plugins/editors/SubscriberMessageBinding.js',
-  SubscriberDataBinding = '/oscd-plugins/editors/SubscriberDataBinding.js',
   Communication = '/oscd-plugins/editors/Communication.js',
   Protocol104 = '/oscd-plugins/editors/Protocol104.js',
   Templates = '/oscd-plugins/editors/Templates.js',
@@ -47,7 +45,6 @@ const plugins: { [key in OscdPluginSrc]: CustomElementConstructor } = {
   [OscdPluginSrc.Substation]: Substation,
   [OscdPluginSrc.SingleLineDiagram]: SingleLineDiagram,
   [OscdPluginSrc.SubscriberMessageBinding]: SubscriberMessageBinding,
-  [OscdPluginSrc.SubscriberDataBinding]: SubscriberDataBinding,
   [OscdPluginSrc.Communication]: Communication,
   [OscdPluginSrc.Protocol104]: Protocol104,
   [OscdPluginSrc.Templates]: Templates,

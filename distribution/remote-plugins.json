@@ -41,6 +41,12 @@
       "url": "https://com-pas.github.io/oscd-plugins/compas/plugins/oscd-publisher/1.0.0/index.js",
       "dest": "compas-oscd-plugins/oscd-publisher/index.js",
       "sha256": "ab47cd4b3e7292883119d7ab930f19a5ebb225c32ca67647c6db3089aba6fef9"
+    },
+    {
+      "name": "subscriber-databinding",
+      "url": "https://com-pas.github.io/oscd-plugins/compas/plugins/oscd-subscriber-databinding/1.0.0/index.js",
+      "dest": "compas-oscd-plugins/oscd-subscriber-databinding/index.js",
+      "sha256": "bf86ee6a159ac03fbc8476204f5071e6f031c73edef6e4dd6cadbc1a09e7392a"
     }
   ]
 }
