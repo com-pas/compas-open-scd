@@ -57,6 +57,25 @@ docker run -it --rm -d -p 8080:8080 --name compas-open-scd lfenergy/compas-open-
 
 Now open a browser and go to "http://localhost:8080". CoMPAS OpenSCD is shown.
 
+
+### Build the image locally
+
+The Dockerfile copies the `dist/` folder, so build the application first. Run these commands from the **repository root** (`compas-open-scd`). The trailing `.` is the build context and is required: without it, Podman/Buildah uses `distribution/` as context and `COPY distribution/remote-plugins.json` fails.
+
+```
+pnpm ci
+pnpm build
+docker build -f distribution/Dockerfile -t compas-open-scd:local .
+```
+
+Then run the image:
+
+```
+docker run --rm --replace -p 8080:8080 --name compas-open-scd compas-open-scd:local
+```
+
+Open a browser at "http://localhost:8080". Without `pnpm run build`, `dist/` is missing and the Docker build fails.
+
 ## CoMPAS Service
 
 During development, it is sometimes handy to use running backend services, like CIM Mapping or SCL Data Service.

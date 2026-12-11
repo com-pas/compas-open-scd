@@ -4,28 +4,36 @@ server {
     server_name  localhost;
     root   /usr/share/nginx/html;
 
+    # A location that sets add_header drops headers inherited from http.
+    # Repeat them here. /50x.html sets none, so it keeps the http-level copy.
     location = /index.html {
+        include /etc/nginx/conf.d/security-headers.conf;
         add_header Cache-Control "no-cache, no-store, must-revalidate" always;
     }
 
     location = /sw.js {
+        include /etc/nginx/conf.d/security-headers.conf;
         add_header Cache-Control "no-cache, no-store, must-revalidate" always;
     }
 
     location = /manifest.json {
+        include /etc/nginx/conf.d/security-headers.conf;
         add_header Cache-Control "no-cache, must-revalidate" always;
     }
 
     location /assets/ {
+        include /etc/nginx/conf.d/security-headers.conf;
         add_header Cache-Control "public, max-age=31536000, immutable" always;
     }
 
     location /external-plugins/ {
+        include /etc/nginx/conf.d/security-headers.conf;
         add_header Cache-Control "no-cache, must-revalidate" always;
     }
 
     location / {
         index  index.html index.htm;
+        include /etc/nginx/conf.d/security-headers.conf;
         add_header Cache-Control "no-cache, must-revalidate" always;
     }
 
