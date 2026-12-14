@@ -10,31 +10,61 @@
       "name": "template-generator",
       "url": "https://transnetbw-openscd.github.io/compas-transnetbw-plugins/compas/plugins/template-generator/3.0.0/index.js",
       "dest": "compas-transnetbw-plugins/plugins/template-generator/index.js",
-      "sha256": "e17c08e55cb5a79d27e91466ae5fd07a43c7737454cea718a04acc4a4022026f"
+      "sha256": "e17c08e55cb5a79d27e91466ae5fd07a43c7737454cea718a04acc4a4022026f",
+      "assets": [
+        {
+          "path": "style.css",
+          "sha256": "057691620d34dfd5d73a60a0aba1808622f700a5d2361c073c19cd3886830a6e"
+        }
+      ]
     },
     {
       "name": "archive-explorer",
       "url": "https://transnetbw-openscd.github.io/compas-transnetbw-plugins/compas/plugins/archive-explorer/2.0.5/index.js",
       "dest": "compas-transnetbw-plugins/plugins/archive-explorer/index.js",
-      "sha256": "fc45d5a6bd5ac394abe42a054eaadc8ad580f57b6fed7f237e348a8d1e678061"
+      "sha256": "fc45d5a6bd5ac394abe42a054eaadc8ad580f57b6fed7f237e348a8d1e678061",
+      "assets": [
+        {
+          "path": "style.css",
+          "sha256": "27aea673877669c1b0bf6b969846030c16947b739677340bc2ce05316edc690b"
+        }
+      ]
     },
     {
       "name": "history-viewer",
       "url": "https://transnetbw-openscd.github.io/compas-transnetbw-plugins/compas/plugins/history-viewer/1.2.2/index.js",
       "dest": "compas-transnetbw-plugins/plugins/history-viewer/index.js",
-      "sha256": "3c42bc14e1819c65c5353e2cb94e4bcbbebdefdff07e9913b523d09ef173e901"
+      "sha256": "3c42bc14e1819c65c5353e2cb94e4bcbbebdefdff07e9913b523d09ef173e901",
+      "assets": [
+        {
+          "path": "style.css",
+          "sha256": "fba04d3e3c98b01ad79e895e5b39444a59f5db0821d87822d0de7fb4ad164a4c"
+        }
+      ]
     },
     {
       "name": "location-viewer",
       "url": "https://transnetbw-openscd.github.io/compas-transnetbw-plugins/compas/plugins/location-viewer/1.0.4/index.js",
       "dest": "compas-transnetbw-plugins/plugins/location-viewer/index.js",
-      "sha256": "29e3ba1954af85ee1c66bba4f88907874f0ab5385fad7c28ff79774a87f4460e"
+      "sha256": "29e3ba1954af85ee1c66bba4f88907874f0ab5385fad7c28ff79774a87f4460e",
+      "assets": [
+        {
+          "path": "style.css",
+          "sha256": "3bbbbb6e119137f2e0ac0811013a6739331d0da4249a3a372b49e8b95d1ca64d"
+        }
+      ]
     },
     {
       "name": "location-manager",
       "url": "https://transnetbw-openscd.github.io/compas-transnetbw-plugins/compas/plugins/location-manager/3.0.3/index.js",
       "dest": "compas-transnetbw-plugins/plugins/location-manager/index.js",
-      "sha256": "8c12eeff8fd9e39c4501c2efb141852e9ad93de1c4257c549c76dc117afccb7f"
+      "sha256": "8c12eeff8fd9e39c4501c2efb141852e9ad93de1c4257c549c76dc117afccb7f",
+      "assets": [
+        {
+          "path": "style.css",
+          "sha256": "cdda921f201668eaf8bc1c289732562b9b6a2a59e0c04de080079c32eb09b231"
+        }
+      ]
     },
     {
       "name": "publisher",

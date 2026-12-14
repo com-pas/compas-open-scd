@@ -14,8 +14,8 @@ Plugin entries are read from [`remote-plugins.json`](./remote-plugins.json).
 At build time, the GitHub Actions Build Pipeline downloads the plugins listed in 
 [`distribution/remote-plugins.json`](./remote-plugins.json) to the directory 
 `distribution/external-plugins`. For each plugin, the JavaScript file at `url` is downloaded to `dest`.
-Optionally, the build also attempts to download `style.css` (relative to the plugin URL)
-to `distribution/external-plugins/<DEST_DIRECTORY>/style.css`.
+Declared `assets` are downloaded to the same relative location under that file.
+A missing asset fails the download. Files that are not listed are not fetched.
 
 The application build copies these files to `dist/external-plugins`.
 The directory `/external-plugins` and its underlying directories and files are then provided by the
@@ -34,7 +34,11 @@ Plugins are defined in [`distribution/remote-plugins.json`](./remote-plugins.jso
       "downloadType": "empty, github or azure-devops",
       "tokenEnv": "ENV_TOKEN_VARIABLE",
       "dest": "relative/dest/within/external-plugins",
-      "sha256": "64-character hex SHA-256 digest (omit to skip verification for snapshots)"
+      "sha256": "64-character hex SHA-256 digest (omit to skip verification for snapshots)",
+      "assets": [
+        { "path": "style.css", "sha256": "64-character hex SHA-256 digest of that file" },
+        { "path": "../foundation/nsd.json", "sha256": "" }
+      ]
     }
   ]
 }
@@ -48,6 +52,7 @@ Plugins are defined in [`distribution/remote-plugins.json`](./remote-plugins.jso
 | `tokenEnv`     | ❌       | Name of the environment variable containing the token used for the authentication. Set with `downloadType`. Omit or leave empty for unauthenticated downloads.                                                                        |
 | `dest`         | ✅       | Destination path **relative to** the `external-plugins/` directory. The path determines the URL at which nginx serves the plugin (e.g. `dest: "my-plugin/index.js"` → `/external-plugins/my-plugin/index.js`).                        |
 | `sha256`       | ⚠️       | Hex SHA-256 of the JS file. Present and non-empty: integrity check and download cache. `""`: pin intended but digest not filled yet (`plugins:update-empty-hashes`). Omit the field for SNAPSHOT URLs that must always be downloaded. |
+| `assets`       | ❌       | Extra files, each `{ "path", "sha256" }`. `path` is relative to the plugin JavaScript file (`style.css`, `../foundation/nsd.json`). It is resolved against `url` and written at the same relative place against `dest`. `sha256` uses the same rules as the plugin hash. A listed file that cannot be downloaded fails the plugin. |
 
 ## Managing plugins
 
@@ -97,10 +102,11 @@ the server's supported `api-version` in the URL.
 
 Untrusted origins are rejected before any authenticated request. Missing or
 empty tokens fail without anonymous fallback. The same authentication applies
-to the optional sibling `style.css`. For Azure DevOps Items API URLs, the CLI
-changes only the `path` query parameter to find the sibling, preserving the
-branch and API version. `--allow-insecure` only controls hash verification,
-not authentication.
+to declared assets. For an Azure URL, a relative asset path is applied to the
+first present query parameter of `subPath` and `path`. The other query
+parameters stay as they are, including branch and API version. Other URLs
+resolve the asset against the URL path. `--allow-insecure` only controls hash
+verification, not authentication.
 
 ### Configuration validation
 
@@ -124,8 +130,8 @@ npm run plugins:add -- \
   [--allow-insecure]
 ```
 
-This appends the entry to `remote-plugins.json` and writes the JS (plus optional
-sibling `style.css`) to `distribution/external-plugins` using the URL and
+This appends the entry to `remote-plugins.json` and writes the JS and any
+declared `assets` to `distribution/external-plugins` using the URL and
 optional authentication. The SHA-256 hash is generated automatically unless
 `--allow-insecure` is used, which **omits** `sha256` (snapshot: always
 re-downloaded, never cached).
@@ -135,11 +141,14 @@ If `--dest` is omitted the destination is inferred from the URL:
   `/repos/OWNER/REPO/contents/plugins/index.js` and the GitHub Enterprise Server
   path `/api/v3/repos/OWNER/REPO/contents/plugins/index.js` both give
   `REPO/plugins/index.js`.
-- Azure DevOps Items API URLs use `<repo>/<path query parameter>` on both
-  cloud and self-hosted servers. For example, `...?path=/plugins/index.js`
-  gives `REPO/plugins/index.js`.
-- Other URLs use URL path without leading `/` (e.g.
-  `https://example.com/path/to/plugin.js` → `path/to/plugin.js`).
+- Azure URLs use the first present query parameter of `subPath` and `path`.
+  Items API URLs prefix the repository name on both cloud and self-hosted
+  servers. For example, `...?path=/plugins/index.js` gives
+  `REPO/plugins/index.js`. An artifact URL with `subPath=/oscd-publisher/index.js`
+  gives `oscd-publisher/index.js`.
+- Other URLs use the URL path without a leading `/` (e.g.
+  `https://example.com/path/to/plugin.js` → `path/to/plugin.js`). A `subPath`
+  or `path` query parameter on those URLs is used instead of the URL path.
 
 For `api.github.com` and `dev.azure.com`, URLs that do not match the expected API
 shape cannot be inferred. If no path can be inferred, specify `--dest`. Existing
@@ -289,24 +298,29 @@ Keep tokens out of `remote-plugins.json`, source control, and Docker build argum
 - Normalizes destination paths (prevents directory traversal, backslashes, absolute paths)
 - Commands:
   - **add**: Appends plugin to `remote-plugins.json`, writes JS under `distribution/external-plugins`, computes SHA256
-  - **update**: Re-downloads plugin to disk and updates metadata; recomputes SHA256 unless `--allow-insecure`
-  - **update-empty-hashes**: Fills `sha256: ""` entries and writes the JS to disk
+  - **update**: Re-downloads plugin and its assets and updates metadata; recomputes SHA256 unless `--allow-insecure`
+  - **update-empty-hashes**: Fills `sha256: ""` on plugins and assets and writes those files to disk
   - **delete**: Removes a plugin entry from `remote-plugins.json` by name
   - **list**: Prints all configured plugin entries from `remote-plugins.json`
-  - **verify**: Downloads all plugins and compares against stored hashes; reports mismatches or empty responses as errors
-  - **download**: Writes every plugin into `distribution/external-plugins` (cached when pinned sha256 matches)
+  - **verify**: Downloads all plugins and assets and compares against stored hashes; reports mismatches or empty responses as errors
+  - **download**: Writes every plugin and its assets into `distribution/external-plugins` (cached when every pinned sha256 matches)
 
-**Optional Custom Styles**:
-If a plugin includes a `style.css` file alongside its `index.js`, the build script automatically copies it:
-- Source: `style.css` in the same remote directory as the JavaScript file
-- Destination: `<DEST_DIRECTORY>/style.css` in the nginx image
-
-Note that the `sha256` field in `remote-plugins.json` only applies to `index.js`; `style.css` is not verified.
+**Assets**:
+List every extra file the plugin loads, including `style.css`. The CLI does not
+guess a sibling stylesheet. Each `path` is relative to the plugin JavaScript
+file. `../foundation/nsd.json` on
+`oscd-transnetbw-plugins/auto-doc/index.js` is stored at
+`external-plugins/oscd-transnetbw-plugins/foundation/nsd.json`. A path that
+would leave `external-plugins/` is rejected. `plugins:add` does not take asset
+flags; put `assets` in `remote-plugins.json`. `update`, `download`, `verify`,
+and `update-empty-hashes` then fetch those files. `update` keeps the existing
+`assets` list.
 
 #### Download caching
 
-The CLI skips a download when the existing JavaScript file matches the pinned
-SHA-256 hash. Snapshots without a hash are always downloaded.
+The CLI skips a download when the JavaScript file and every declared asset
+match their pinned SHA-256 hashes. A snapshot file, or an asset without a
+hash, is always downloaded.
 
 #### Environment and requirements
 
@@ -329,7 +343,7 @@ SHA-256 hash. Snapshots without a hash are always downloaded.
   REQUIRE_SHA256=true pnpm run plugins:download
   ```
 
-  The command fails for any plugin entry that has an empty or omitted `sha256`
+  The command fails for any plugin or asset that has an empty or omitted `sha256`
   field.
 
 ### Manual Validation

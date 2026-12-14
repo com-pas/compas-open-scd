@@ -11,17 +11,18 @@
 //              url, dest, and/or authentication, always re-downloading and
 //              recomputing sha256 unless --allow-insecure is used
 //              (then sha256 is omitted).
-//   * update-empty-hashes - download every plugin whose sha256 is "" and
-//              fill in the digest. Plugins with no sha256 field are snapshots
-//              and are left unchanged.
+//   * update-empty-hashes - download every plugin or asset whose sha256 is ""
+//              and fill in the digest. Entries with no sha256 field are
+//              snapshots and are left unchanged.
 //   * delete - remove a plugin from remote-plugins.json by its name.
 //   * list   - print all current plugin entries from remote-plugins.json.
-//   * verify - download every listed plugin and compare content against the
-//              stored sha256. Empty sha256 ("") fails unless --allow-insecure.
-//              Omitted sha256 is a snapshot: download is checked, hash is skipped.
-//   * download - write every plugin JS (and optional sibling style.css) into
-//              distribution/external-plugins. Cached when dest exists and
-//              pinned sha256 matches. REQUIRE_SHA256=true fails empty/omitted hashes.
+//   * verify - download every listed plugin and its assets and compare content
+//              against the stored sha256. Empty sha256 ("") fails unless
+//              --allow-insecure. Omitted sha256 is a snapshot: download is
+//              checked, hash is skipped.
+//   * download - write every plugin JS and its declared assets into
+//              distribution/external-plugins. Cached when every pinned sha256
+//              matches. REQUIRE_SHA256=true fails empty or omitted hashes.
 //
 // This is a plain Node >= 18 script using dotenv for local environment variables.
 // Downloads rely on Node built-ins (fs, path, url, crypto) and the global fetch.
@@ -29,7 +30,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { URL, fileURLToPath } from 'node:url';
+import { URL, fileURLToPath, pathToFileURL } from 'node:url';
 import dotenv from 'dotenv';
 
 // ---------------------------------------------------------------------------
@@ -72,6 +73,9 @@ const REGEX_AZURE_ITEMS_API =
   /^\/(?:[^/]+\/)+_apis\/git\/repositories\/(?<repo>[^/]+)\/items$/;
 const REGEX_ENV_VARIABLES = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ALLOWED_DOWNLOAD_TYPES = ['github', 'azure-devops'];
+// Azure file location lives in the query string. subPath (artifact files)
+// wins over path (Git Items API) when both are present.
+const AZURE_FILE_QUERY_KEYS = ['subPath', 'path'];
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -165,9 +169,33 @@ function normalizeDest(value) {
   return parts.join('/');
 }
 
-// Derive a default destination path from a URL's pathname (everything after
-// the domain, without the leading slash).
+// First non-empty Azure file query parameter, in AZURE_FILE_QUERY_KEYS order.
+function fileQueryParam(url) {
+  for (const key of AZURE_FILE_QUERY_KEYS) {
+    const value = url.searchParams.get(key);
+    if (value) return { key, value };
+  }
+  return null;
+}
+
+// Collapse a repository file path from a query parameter. Leading slashes are
+// removed. A path that leaves the repository root is rejected.
+function normalizedQueryFilePath(value) {
+  const normalized = path.posix.normalize(value.replace(/^\/+/, ''));
+  if (
+    !normalized ||
+    normalized === '.' ||
+    normalized === '..' ||
+    normalized.startsWith('../')
+  ) {
+    return null;
+  }
+  return normalized;
+}
+
+// Derive a default destination path from a URL.
 // GitHub and Azure DevOps API URLs use the repository name followed by the file path.
+// Azure file paths are read from subPath, then path.
 function destFromUrl(urlStr) {
   const url = new URL(urlStr);
 
@@ -177,14 +205,67 @@ function destFromUrl(urlStr) {
   }
 
   const azure = REGEX_AZURE_ITEMS_API.exec(url.pathname);
-  if (url.hostname === 'dev.azure.com' || azure) {
-    const itemPath = url.searchParams.get('path')?.replace(/^\/+/, '');
-    return azure && itemPath ? `${azure.groups.repo}/${itemPath}` : null;
+  const fileQuery = fileQueryParam(url);
+  if (fileQuery) {
+    const itemPath = normalizedQueryFilePath(fileQuery.value);
+    if (!itemPath) return null;
+    return azure ? `${azure.groups.repo}/${itemPath}` : itemPath;
   }
+
+  if (url.hostname === 'dev.azure.com' || azure) return null;
 
   const segments = url.pathname.split('/').filter(Boolean);
   if (segments.length === 0) return null;
   return segments.join('/');
+}
+
+// Asset paths are relative to the plugin file. Absolute paths and URLs are rejected.
+function isRelativeAssetPath(value) {
+  if (typeof value !== 'string' || value.length === 0) return false;
+  if (value.includes('\\') || value.includes('?') || value.includes('#')) return false;
+  if (value.startsWith('/') || /^[a-zA-Z]:/.test(value) || value.includes('://')) {
+    return false;
+  }
+  return true;
+}
+
+// Apply a relative asset path to a repository file path from a query parameter.
+function applyRelativeFilePath(filePath, relativePath) {
+  const leadingSlash = filePath.startsWith('/');
+  const basePath = leadingSlash ? filePath : `/${filePath}`;
+  const base = new URL(basePath, 'https://assets.invalid');
+  const resolved = new URL(relativePath, base);
+  if (resolved.origin !== 'https://assets.invalid') return null;
+  const pathname = decodeURIComponent(resolved.pathname);
+  if (pathname === '/' || pathname === '') return null;
+  return leadingSlash ? pathname : pathname.replace(/^\/+/, '');
+}
+
+// Resolve an asset URL against the plugin URL. When subPath or path is present,
+// only that parameter changes. Otherwise the asset is resolved against the URL path.
+function resolveAssetUrl(srcUrl, relativePath) {
+  if (!isRelativeAssetPath(relativePath)) return null;
+  const url = new URL(srcUrl);
+  const fileQuery = fileQueryParam(url);
+  if (fileQuery) {
+    const next = applyRelativeFilePath(fileQuery.value, relativePath);
+    if (!next) return null;
+    url.searchParams.set(fileQuery.key, next);
+    return url.href;
+  }
+  const resolved = new URL(relativePath, srcUrl);
+  if (resolved.origin !== url.origin) return null;
+  return resolved.href;
+}
+
+// Destination of an asset relative to the plugin JS dest. null when the result
+// would leave external-plugins or is not a safe relative path.
+function assetDest(pluginDest, relativePath) {
+  if (!pluginDest || !isRelativeAssetPath(relativePath)) return null;
+  const resolved = path.posix.normalize(
+    path.posix.join(path.posix.dirname(pluginDest), relativePath),
+  );
+  return normalizeDest(resolved);
 }
 
 // Compute the sha256 hex digest of a buffer.
@@ -211,6 +292,13 @@ function formatSha256(plugin) {
   if (isSnapshot(plugin)) return '(omitted / snapshot)';
   if (hasEmptySha256(plugin)) return '(empty)';
   return plugin.sha256;
+}
+
+function formatAssets(plugin) {
+  if (!plugin.assets?.length) return '(none)';
+  return plugin.assets
+    .map(asset => `${asset.path} ${formatSha256(asset)}`)
+    .join(', ');
 }
 
 // downloadType present and non-empty: use authenticated download with tokenEnv.
@@ -444,8 +532,62 @@ function readRemotePlugins() {
   return { data: parsed, rawEndsWithNewline: raw.endsWith('\n') };
 }
 
-// Check plugin names, HTTPS URLs, authentication settings, and destination
-// paths. Report all configuration errors together before exiting.
+// Collect configuration errors for the optional assets list.
+function assetConfigErrors(plugin) {
+  if (plugin.assets === undefined) return [];
+  if (!Array.isArray(plugin.assets)) return ['assets must be an array.'];
+
+  const errors = [];
+  const seen = new Set();
+  if (typeof plugin.dest === 'string') seen.add(plugin.dest);
+
+  plugin.assets.forEach((asset, index) => {
+    const label = `assets[${index}]`;
+    if (!asset || typeof asset !== 'object' || Array.isArray(asset)) {
+      errors.push(`${label}: expected an object with path.`);
+      return;
+    }
+    if (!isRelativeAssetPath(asset.path)) {
+      errors.push(`${label}: path must be a relative file path.`);
+      return;
+    }
+    if (typeof plugin.dest === 'string') {
+      const dest = assetDest(plugin.dest, asset.path);
+      if (!dest) {
+        errors.push(
+          `${label}: path "${asset.path}" resolves outside external-plugins.`,
+        );
+        return;
+      }
+      if (seen.has(dest)) {
+        errors.push(
+          `${label}: path "${asset.path}" resolves to "${dest}", which is already used.`,
+        );
+      }
+      seen.add(dest);
+    }
+    if (plugin.url && isValidHttpsUrl(plugin.url)) {
+      const resolved = resolveAssetUrl(plugin.url, asset.path);
+      if (!resolved || !isValidHttpsUrl(resolved)) {
+        errors.push(
+          `${label}: path "${asset.path}" cannot be resolved against the plugin URL.`,
+        );
+      }
+    }
+    if (
+      asset.sha256 !== undefined &&
+      (typeof asset.sha256 !== 'string' ||
+        (asset.sha256 !== '' && !/^[a-f0-9]{64}$/i.test(asset.sha256)))
+    ) {
+      errors.push(`${label}: sha256 must be a 64-character hex digest or "".`);
+    }
+  });
+
+  return errors;
+}
+
+// Check plugin names, HTTPS URLs, authentication settings, destination paths,
+// and assets. Report all configuration errors together before exiting.
 function validatePlugins(plugins) {
   const errors = [];
   for (const [index, plugin] of plugins.entries()) {
@@ -471,6 +613,10 @@ function validatePlugins(plugins) {
     if (!plugin.dest || normalizeDest(plugin.dest) === null) {
       errors.push(`${label}: dest must be a relative path with no leading ` +
         'slash, backslashes, or ".."/"." segments.');
+    }
+
+    for (const error of assetConfigErrors(plugin)) {
+      errors.push(`${label}: ${error}`);
     }
   }
   if (errors.length > 0) {
@@ -585,48 +731,88 @@ function resolvePluginDest(dest) {
   return destPath;
 }
 
-// Write JS to dest under distribution/external-plugins and try sibling style.css.
-async function writePluginToDisk(plugin, js) {
+function pluginAuth(plugin) {
+  return {
+    downloadType: plugin.downloadType,
+    tokenEnv: plugin.tokenEnv,
+  };
+}
+
+// Download one declared asset. A missing or empty file fails the plugin.
+async function downloadAssetBuffer(plugin, asset) {
+  const assetUrl = resolveAssetUrl(plugin.url, asset.path);
+  if (!assetUrl) {
+    fail(`Cannot resolve asset "${asset.path}" for "${plugin.name}".`);
+  }
+  let buffer;
+  try {
+    buffer = await download(assetUrl, pluginAuth(plugin));
+  } catch (e) {
+    fail(
+      `Failed to download asset "${asset.path}" for "${plugin.name}" ` +
+      `from ${assetUrl}: ${e.message}`,
+    );
+  }
+  if (!buffer || buffer.length === 0) {
+    fail(`Downloaded asset "${asset.path}" for "${plugin.name}" is empty.`);
+  }
+  return { asset, buffer, assetUrl };
+}
+
+// Write JS and every declared asset under distribution/external-plugins.
+// verifyHashes checks pinned asset digests. There is no implicit style.css download.
+async function writePluginToDisk(plugin, js, { verifyHashes = false } = {}) {
   const destPath = resolvePluginDest(plugin.dest);
-  const destDir = path.dirname(destPath);
-  fs.mkdirSync(destDir, { recursive: true });
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
   fs.writeFileSync(destPath, js);
 
-  const styleUrl = new URL(plugin.url);
-  if (
-    REGEX_AZURE_ITEMS_API.test(styleUrl.pathname) &&
-    styleUrl.searchParams.has('path')
-  ) {
-    const sourcePath = styleUrl.searchParams.get('path');
-    styleUrl.searchParams.set(
-      'path',
-      path.posix.join(path.posix.dirname(sourcePath), 'style.css'),
-    );
-  } else {
-    styleUrl.pathname = path.posix.join(
-      path.posix.dirname(styleUrl.pathname),
-      'style.css',
-    );
-  }
-  if (styleUrl) {
-    try {
-      fs.writeFileSync(
-        path.join(destDir, 'style.css'),
-        await download(styleUrl.href, {
-          downloadType: plugin.downloadType,
-          tokenEnv: plugin.tokenEnv,
-        }),
+  const writtenAssets = [];
+  for (const asset of plugin.assets ?? []) {
+    const dest = assetDest(plugin.dest, asset.path);
+    if (!dest) {
+      fail(`Invalid asset path "${asset.path}" for "${plugin.name}".`);
+    }
+    const downloaded = await downloadAssetBuffer(plugin, asset);
+    if (verifyHashes && !hasPinnedSha256(asset)) {
+      const state = hasEmptySha256(asset) ? 'Empty' : 'No';
+      process.stderr.write(
+        `  WARNING: ${state} sha256 for asset '${asset.path}' of '${plugin.name}'.\n`,
       );
-      process.stdout.write('  Style: Downloaded\n');
-    } catch {
-      try {
-        fs.unlinkSync(path.join(destDir, 'style.css'));
-      } catch {
-        /* ignore */
+    }
+    if (verifyHashes && hasPinnedSha256(asset)) {
+      const actual = sha256(downloaded.buffer);
+      if (actual !== asset.sha256) {
+        fail(
+          `SHA256 mismatch for asset '${asset.path}' of '${plugin.name}'.\n` +
+          `  Expected : ${asset.sha256}\n` +
+          `  Actual   : ${actual}`,
+        );
       }
     }
+    const assetPath = resolvePluginDest(dest);
+    fs.mkdirSync(path.dirname(assetPath), { recursive: true });
+    fs.writeFileSync(assetPath, downloaded.buffer);
+    writtenAssets.push(downloaded);
+    process.stdout.write(`  Asset: ${asset.path}\n`);
   }
-  return destPath;
+  return { destPath, assets: writtenAssets };
+}
+
+// True when the JS file and every pinned asset match the stored digests.
+function isDownloadCached(plugin) {
+  if (!hasPinnedSha256(plugin)) return false;
+  const destPath = resolvePluginDest(plugin.dest);
+  if (!fs.existsSync(destPath)) return false;
+  if (sha256(fs.readFileSync(destPath)) !== plugin.sha256) return false;
+  for (const asset of plugin.assets ?? []) {
+    if (!hasPinnedSha256(asset)) return false;
+    const dest = assetDest(plugin.dest, asset.path);
+    if (!dest) return false;
+    const assetPath = resolvePluginDest(dest);
+    if (!fs.existsSync(assetPath)) return false;
+    if (sha256(fs.readFileSync(assetPath)) !== asset.sha256) return false;
+  }
+  return true;
 }
 
 async function downloadBuffer(plugin) {
@@ -699,7 +885,8 @@ async function cmdAdd(args) {
     `  downloadType: ${hasDownloadType(newEntry) ? newEntry.downloadType : '(none)'}\n` +
     `      tokenEnv: ${hasTokenEnv(newEntry) ? newEntry.tokenEnv : '(none)'}\n` +
     `          dest: ${newEntry.dest}\n` +
-    `        sha256: ${formatSha256(newEntry)}\n`,
+    `        sha256: ${formatSha256(newEntry)}\n` +
+    `        assets: ${formatAssets(newEntry)}\n`,
   );
 }
 
@@ -722,6 +909,7 @@ async function cmdUpdate(args) {
     tokenEnv: args.tokenEnv !== undefined ? args.tokenEnv : plugin.tokenEnv,
     dest: args.dest !== undefined ? args.dest : plugin.dest,
     sha256: plugin.sha256,
+    assets: plugin.assets?.map(asset => ({ ...asset })),
   };
   if (updatedPlugin.downloadType === '' && updatedPlugin.tokenEnv === '') {
     delete updatedPlugin.downloadType;
@@ -749,12 +937,18 @@ async function cmdUpdate(args) {
 
   validatePlugins([updatedPlugin]);
   const buffer = await downloadBuffer(updatedPlugin);
-  await writePluginToDisk(updatedPlugin, buffer);
+  const written = await writePluginToDisk(updatedPlugin, buffer);
 
   if (args.allowInsecure) {
     delete updatedPlugin.sha256;
+    for (const asset of updatedPlugin.assets ?? []) delete asset.sha256;
   } else {
     updatedPlugin.sha256 = sha256(buffer);
+    for (const item of written.assets) {
+      if (Object.prototype.hasOwnProperty.call(item.asset, 'sha256')) {
+        item.asset.sha256 = sha256(item.buffer);
+      }
+    }
   }
 
   data.plugins[idx] = updatedPlugin;
@@ -766,7 +960,8 @@ async function cmdUpdate(args) {
     `  downloadType: ${hasDownloadType(updatedPlugin) ? updatedPlugin.downloadType : '(none)'}\n` +
     `      tokenEnv: ${hasTokenEnv(updatedPlugin) ? updatedPlugin.tokenEnv : '(none)'}\n` +
     `          dest: ${updatedPlugin.dest}\n` +
-    `        sha256: ${formatSha256(updatedPlugin)}\n`,
+    `        sha256: ${formatSha256(updatedPlugin)}\n` +
+    `        assets: ${formatAssets(updatedPlugin)}\n`,
   );
 }
 
@@ -780,18 +975,20 @@ async function cmdUpdateEmptyHashes() {
   let skipped = 0;
 
   for (const plugin of data.plugins) {
-    if (isSnapshot(plugin)) {
-      skipped++;
-      process.stdout.write(
-        `Skipping "${plugin.name}" (no sha256 field; snapshot).\n`,
-      );
-      continue;
-    }
-    if (hasPinnedSha256(plugin)) {
-      skipped++;
-      continue;
-    }
-    if (!hasEmptySha256(plugin)) {
+    const emptyAssets = (plugin.assets ?? []).filter(asset => asset.sha256 === '');
+    const fillPlugin = hasEmptySha256(plugin);
+    if (!fillPlugin && emptyAssets.length === 0) {
+      if (isSnapshot(plugin)) {
+        skipped++;
+        process.stdout.write(
+          `Skipping "${plugin.name}" (no sha256 field; snapshot).\n`,
+        );
+        continue;
+      }
+      if (hasPinnedSha256(plugin)) {
+        skipped++;
+        continue;
+      }
       skipped++;
       process.stdout.write(
         `Skipping "${plugin.name}" (unexpected sha256 value).\n`,
@@ -799,11 +996,28 @@ async function cmdUpdateEmptyHashes() {
       continue;
     }
 
-    const buffer = await downloadBuffer(plugin);
-    await writePluginToDisk(plugin, buffer);
-    plugin.sha256 = sha256(buffer);
+    if (fillPlugin) {
+      const buffer = await downloadBuffer(plugin);
+      const written = await writePluginToDisk(plugin, buffer);
+      plugin.sha256 = sha256(buffer);
+      for (const item of written.assets) {
+        if (item.asset.sha256 === '') item.asset.sha256 = sha256(item.buffer);
+      }
+      updated++;
+      process.stdout.write(`  sha256: ${plugin.sha256}\n`);
+      continue;
+    }
+
+    for (const asset of emptyAssets) {
+      const downloaded = await downloadAssetBuffer(plugin, asset);
+      const dest = assetDest(plugin.dest, asset.path);
+      const assetPath = resolvePluginDest(dest);
+      fs.mkdirSync(path.dirname(assetPath), { recursive: true });
+      fs.writeFileSync(assetPath, downloaded.buffer);
+      asset.sha256 = sha256(downloaded.buffer);
+      process.stdout.write(`  ${asset.path}: ${asset.sha256}\n`);
+    }
     updated++;
-    process.stdout.write(`  sha256: ${plugin.sha256}\n`);
   }
 
   if (updated > 0) {
@@ -834,7 +1048,8 @@ function cmdDelete(args) {
     `  downloadType: ${hasDownloadType(removed) ? removed.downloadType : '(none)'}\n` +
     `      tokenEnv: ${hasTokenEnv(removed) ? removed.tokenEnv : '(none)'}\n` +
     `          dest: ${removed.dest}\n` +
-    `        sha256: ${formatSha256(removed)}\n`,
+    `        sha256: ${formatSha256(removed)}\n` +
+    `        assets: ${formatAssets(removed)}\n`,
   );
 }
 
@@ -863,7 +1078,8 @@ function cmdList() {
           : hasEmptySha256(plugin)
             ? '(empty)'
             : '(omitted / snapshot)'
-      }\n`,
+      }\n` +
+      `        assets: ${formatAssets(plugin)}\n`,
     );
     if (i < plugins.length - 1) {
       process.stdout.write('\n');
@@ -871,10 +1087,39 @@ function cmdList() {
   }
 }
 
+// Download one file and compare it with its sha256 field.
+// status is ok, skip (snapshot or --allow-insecure), or fail.
+async function verifyDownloaded(label, url, entry, auth, allowInsecure) {
+  let buffer;
+  try {
+    buffer = await download(url, auth);
+  } catch (e) {
+    return { status: 'fail', detail: `${label}: download error - ${e.message}` };
+  }
+  if (!buffer || buffer.length === 0) {
+    return { status: 'fail', detail: `${label}: empty response` };
+  }
+  if (allowInsecure || isSnapshot(entry)) return { status: 'skip' };
+  if (!hasPinnedSha256(entry)) {
+    return {
+      status: 'fail',
+      detail: `${label}: empty sha256 (run update-empty-hashes, or use --allow-insecure)`,
+    };
+  }
+  const actual = sha256(buffer);
+  if (actual !== entry.sha256) {
+    return {
+      status: 'fail',
+      detail: `${label}: sha256 mismatch (expected ${entry.sha256}, got ${actual})`,
+    };
+  }
+  return { status: 'ok' };
+}
+
 // Download every plugin (or a single one when --name is given) and compare
-// its content against the stored sha256. Reports OK / SKIP (--allow-insecure) /
-// FAIL (empty sha256, mismatch, download error, or empty response) per
-// plugin and exits non-zero on any failure.
+// its content and declared assets against the stored sha256. Reports OK /
+// SKIP (--allow-insecure or snapshot) / FAIL per plugin and exits non-zero
+// on any failure.
 async function cmdVerify(args) {
   const { data } = readRemotePlugins();
   let { plugins } = data;
@@ -894,57 +1139,47 @@ async function cmdVerify(args) {
 
   for (const plugin of plugins) {
     process.stdout.write(`Verifying "${plugin.name}" (${plugin.url})... `);
-    let buffer;
-    try {
-      buffer = await download(plugin.url, {
-        downloadType: plugin.downloadType,
-        tokenEnv: plugin.tokenEnv,
-      });
-    } catch (e) {
+    const auth = pluginAuth(plugin);
+    const results = [
+      await verifyDownloaded(plugin.name, plugin.url, plugin, auth, args.allowInsecure),
+    ];
+    for (const asset of plugin.assets ?? []) {
+      const assetUrl = resolveAssetUrl(plugin.url, asset.path);
+      if (!assetUrl) {
+        results.push({
+          status: 'fail',
+          detail: `${plugin.name} asset ${asset.path}: cannot resolve URL`,
+        });
+        continue;
+      }
+      results.push(
+        await verifyDownloaded(
+          `${plugin.name} asset ${asset.path}`,
+          assetUrl,
+          asset,
+          auth,
+          args.allowInsecure,
+        ),
+      );
+    }
+    const failedResults = results.filter(result => result.status === 'fail');
+    if (failedResults.length > 0) {
       failed++;
-      failures.push(`${plugin.name}: download error - ${e.message}`);
-      process.stdout.write(`FAIL (${e.message})\n`);
+      for (const result of failedResults) failures.push(result.detail);
+      process.stdout.write(`FAIL (${failedResults[0].detail})\n`);
       continue;
     }
-    if (!buffer || buffer.length === 0) {
-      failed++;
-      failures.push(`${plugin.name}: empty response`);
-      process.stdout.write('FAIL (empty response)\n');
-      continue;
-    }
-    if (args.allowInsecure) {
+    if (results.every(result => result.status === 'skip')) {
       skipped++;
-      process.stdout.write('SKIP (--allow-insecure)\n');
-      continue;
-    }
-    if (isSnapshot(plugin)) {
-      skipped++;
-      process.stdout.write('SKIP (snapshot; no sha256 field)\n');
-      continue;
-    }
-    if (!hasPinnedSha256(plugin)) {
-      failed++;
-      failures.push(
-        `${plugin.name}: empty sha256 (run update-empty-hashes, or use --allow-insecure)`,
-      );
       process.stdout.write(
-        'FAIL (empty sha256; run update-empty-hashes or use --allow-insecure)\n',
+        args.allowInsecure
+          ? 'SKIP (--allow-insecure)\n'
+          : 'SKIP (snapshot; no sha256 field)\n',
       );
       continue;
     }
-    const actual = sha256(buffer);
-    if (actual === plugin.sha256) {
-      ok++;
-      process.stdout.write('OK\n');
-    } else {
-      failed++;
-      failures.push(
-        `${plugin.name}: sha256 mismatch (expected ${plugin.sha256}, got ${actual})`,
-      );
-      process.stdout.write(
-        `FAIL (expected ${plugin.sha256}, got ${actual})\n`,
-      );
-    }
+    ok++;
+    process.stdout.write('OK\n');
   }
 
   process.stdout.write(
@@ -959,7 +1194,7 @@ async function cmdVerify(args) {
 }
 
 // Write every plugin into distribution/external-plugins. Skip the HTTP fetch
-// when dest exists and a pinned sha256 matches the file on disk.
+// when the JS file and every declared asset match their pinned sha256.
 async function cmdDownload() {
   const { data } = readRemotePlugins();
   const { plugins } = data;
@@ -983,13 +1218,25 @@ async function cmdDownload() {
       `   Dest: ${destPath}\n`,
     );
 
+    if (isDownloadCached(plugin)) {
+      process.stdout.write('  Cache: hit (sha256 matches), skipping download\n');
+      continue;
+    }
     if (hasPinnedSha256(plugin) && fs.existsSync(destPath)) {
       const existing = fs.readFileSync(destPath);
       if (sha256(existing) === plugin.sha256) {
-        process.stdout.write('  Cache: hit (sha256 matches), skipping download\n');
-        continue;
+        process.stdout.write('  Cache: asset missing or stale, re-downloading\n');
+      } else {
+        process.stdout.write('  Cache: stale (sha256 mismatch), re-downloading\n');
       }
-      process.stdout.write('  Cache: stale (sha256 mismatch), re-downloading\n');
+    }
+    for (const asset of plugin.assets ?? []) {
+      if (!requireSha256 || hasPinnedSha256(asset)) continue;
+      const state = hasEmptySha256(asset) ? 'empty' : 'missing';
+      fail(
+        `REQUIRE_SHA256=true but sha256 is ${state} for asset ` +
+        `'${asset.path}' of '${plugin.name}'.`,
+      );
     }
 
     const js = await downloadBuffer(plugin);
@@ -1020,7 +1267,7 @@ async function cmdDownload() {
       }
     }
 
-    await writePluginToDisk(plugin, js);
+    await writePluginToDisk(plugin, js, { verifyHashes: true });
   }
 
   process.stdout.write(
@@ -1062,7 +1309,19 @@ async function main() {
   }
 }
 
-main().catch(err => {
-  process.stderr.write(`Error: ${err && err.message ? err.message : err}\n`);
-  process.exit(1);
-});
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  main().catch(err => {
+    process.stderr.write(`Error: ${err && err.message ? err.message : err}\n`);
+    process.exit(1);
+  });
+}
+
+export {
+  AZURE_FILE_QUERY_KEYS,
+  assetDest,
+  destFromUrl,
+  resolveAssetUrl,
+};
