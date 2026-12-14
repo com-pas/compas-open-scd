@@ -77,6 +77,26 @@
       "url": "https://com-pas.github.io/oscd-plugins/compas/plugins/oscd-subscriber-databinding/1.0.0/index.js",
       "dest": "compas-oscd-plugins/oscd-subscriber-databinding/index.js",
       "sha256": "bf86ee6a159ac03fbc8476204f5071e6f031c73edef6e4dd6cadbc1a09e7392a"
+    },
+    {
+      "name": "communication-explorer",
+      "url": "https://sprinteins.github.io/oscd-plugins/communication-explorer/0.1.0/index.js",
+      "dest": "compas-sprinteins-plugins/communication-explorer/index.js",
+      "sha256": "61fc52e95c590a0f17d02b753bf38e07b587b13e73bbb5b3debee97edbcf3367",
+      "assets": [
+        {
+          "path": "bare.css",
+          "sha256": "2120fd3eb2741964d9ec31f1946d5777748e7fcf1444283908ef6cc4db7badba"
+        },
+        {
+          "path": "fonts.css",
+          "sha256": "f1470911538150b58c7f046a783b92742638844de3f9b03dd79260badd906f1e"
+        },
+        {
+          "path": "theme.css",
+          "sha256": "4c26d22886cb8d348f5f02f272ec9314db6c452d046d31498231ecdf2205009a"
+        }
+      ]
     }
   ]
 }
