@@ -776,7 +776,7 @@ async function writePluginToDisk(plugin, js, { verifyHashes = false } = {}) {
     if (verifyHashes && !hasPinnedSha256(asset)) {
       const state = hasEmptySha256(asset) ? 'Empty' : 'No';
       process.stderr.write(
-        `  WARNING: ${state} sha256 for asset '${asset.path}' of '${plugin.name}'.\n`,
+        `  WARNING: ${state} sha256 for asset '${asset.path}' of '${plugin.name}' (always downloaded).\n`,
       );
     }
     if (verifyHashes && hasPinnedSha256(asset)) {
@@ -1253,7 +1253,7 @@ async function cmdDownload() {
       process.stdout.write('  SHA256 OK\n');
     } else if (hasEmptySha256(plugin)) {
       process.stderr.write(
-        `  WARNING: Empty sha256 for plugin '${plugin.name}' (not cached).\n`,
+        `  WARNING: Empty sha256 for plugin '${plugin.name}' (always downloaded).\n`,
       );
       if (requireSha256) {
         fail(`REQUIRE_SHA256=true but sha256 is empty for '${plugin.name}'.`);
