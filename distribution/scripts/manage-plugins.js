@@ -4,13 +4,15 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // CLI helper to manage the external plugin registry:
-//   * add    - append a new plugin to remote-plugins.json. The plugin is
-//              downloaded so sha256 can be generated automatically unless
-//              --allow-insecure is used (then sha256 is omitted: snapshot).
+//   * add    - append a new plugin to remote-plugins.json. The plugin and any
+//              repeated --asset files are downloaded so sha256 can be
+//              generated automatically unless --allow-insecure is used
+//              (then sha256 is omitted: snapshot).
 //   * update - locate a plugin in remote-plugins.json by name and change its
-//              url, dest, and/or authentication, always re-downloading and
-//              recomputing sha256 unless --allow-insecure is used
-//              (then sha256 is omitted).
+//              url, dest, authentication, and/or asset list, always
+//              re-downloading and recomputing sha256 unless --allow-insecure
+//              is used (then sha256 is omitted). Repeated --asset replaces
+//              the asset list. Omitting --asset keeps the current list.
 //   * update-empty-hashes - download every plugin or asset whose sha256 is ""
 //              and fill in the digest. Entries with no sha256 field are
 //              snapshots and are left unchanged.
@@ -88,8 +90,8 @@ function usage() {
     '',
     'Commands:',
     '  add                    Add a plugin to remote-plugins.json',
-    '  update                 Change url, dest, and/or authentication of an existing',
-    '                         plugin (re-downloads sha256)',
+    '  update                 Change url, dest, assets, and/or authentication',
+    '                         of an existing plugin (re-downloads sha256)',
     '  update-empty-hashes    Fill sha256 for entries that currently have ""',
     '  delete                 Remove a plugin from remote-plugins.json by plugin name',
     '  list                   List current entries from remote-plugins.json',
@@ -106,6 +108,8 @@ function usage() {
     '                                        requires --token-env',
     '  --token-env <name>         (optional) Environment variable holding token',
     '                                        requires --download-type',
+    '  --asset <path>             (optional, repeatable) Extra file relative to',
+    '                                        the plugin JavaScript file',
     '  --allow-insecure           (optional) Omit sha256 (snapshot; always downloaded)',
     '',
     'Flags for "update":',
@@ -116,6 +120,8 @@ function usage() {
     '                                        requires --token-env',
     '  --token-env <name>         (optional) Empty or environment variable holding token',
     '                                        requires --download-type',
+    '  --asset <path>             (optional, repeatable) Replace the asset list.',
+    '                                        Omitted keeps the current assets',
     '  --allow-insecure           (optional) Omit sha256 (snapshot; always downloaded)',
     '  (the name must match an existing plugin entry)',
     '',
@@ -349,6 +355,7 @@ function parseArgs(argv) {
     url: undefined,
     dest: undefined,
     allowInsecure: false,
+    assets: [],
   };
 
   if (argv.length < 1) {
@@ -401,6 +408,11 @@ function parseArgs(argv) {
         args.dest = next;
         i++;
         break;
+      case '--asset':
+        needValue();
+        args.assets.push(next);
+        i++;
+        break;
       case '--allow-insecure':
         args.allowInsecure = true;
         break;
@@ -415,7 +427,20 @@ function parseArgs(argv) {
     }
   }
 
+  if (args.assets.length > 0 && args.cmd !== 'add' && args.cmd !== 'update') {
+    usage();
+    fail('--asset is only valid for add and update.');
+  }
+
   return args;
+}
+
+// Report asset path errors for a plugin-shaped object. Used by add before
+// the entry exists in remote-plugins.json.
+function failOnAssetErrors(plugin) {
+  const errors = assetConfigErrors(plugin);
+  if (errors.length === 0) return;
+  fail(`Invalid assets:\n${errors.map(error => `  - ${error}`).join('\n')}`);
 }
 
 // Enforce the flag requirements for the "add" command and normalize its
@@ -447,6 +472,12 @@ function validateAddArgs(args) {
     }
     args.dest = inferred;
   }
+
+  failOnAssetErrors({
+    url: args.url,
+    dest: args.dest,
+    assets: args.assets.map(path => ({ path })),
+  });
 }
 
 // Enforce the flag requirements for the "update" command and normalize its
@@ -460,10 +491,14 @@ function validateUpdateArgs(args) {
     args.url === undefined &&
     args.dest === undefined &&
     args.downloadType === undefined &&
-    args.tokenEnv === undefined
+    args.tokenEnv === undefined &&
+    args.assets.length === 0
   ) {
     usage();
-    fail('"update" requires at least one of --url, --dest, or both authentication flags.');
+    fail(
+      '"update" requires at least one of --url, --dest, --asset, ' +
+      'or both authentication flags.',
+    );
   }
 
   if (args.url !== undefined && !isValidHttpsUrl(args.url)) {
@@ -868,12 +903,18 @@ async function cmdAdd(args) {
     tokenEnv: args.tokenEnv || undefined,
     dest: args.dest,
   };
+  if (args.assets.length > 0) {
+    newEntry.assets = args.assets.map(path => ({ path }));
+  }
 
   const buffer = await downloadBuffer(newEntry);
-  await writePluginToDisk(newEntry, buffer);
+  const written = await writePluginToDisk(newEntry, buffer);
 
   if (!args.allowInsecure) {
     newEntry.sha256 = sha256(buffer);
+    for (const item of written.assets) {
+      item.asset.sha256 = sha256(item.buffer);
+    }
   }
 
   data.plugins.push(newEntry);
@@ -890,9 +931,10 @@ async function cmdAdd(args) {
   );
 }
 
-// Change the url, dest, and/or authentication of an existing plugin. Always
-// re-downloads the content and recomputes its sha256 so the stored hash can
-// never drift from what the URL actually serves.
+// Change the url, dest, authentication, and/or asset list of an existing
+// plugin. Always re-downloads the content and recomputes its sha256 so the
+// stored hash can never drift from what the URL actually serves. Repeated
+// --asset replaces the asset list. Omitting --asset keeps the current list.
 async function cmdUpdate(args) {
   validateUpdateArgs(args);
 
@@ -909,7 +951,9 @@ async function cmdUpdate(args) {
     tokenEnv: args.tokenEnv !== undefined ? args.tokenEnv : plugin.tokenEnv,
     dest: args.dest !== undefined ? args.dest : plugin.dest,
     sha256: plugin.sha256,
-    assets: plugin.assets?.map(asset => ({ ...asset })),
+    assets: args.assets.length > 0
+      ? args.assets.map(path => ({ path }))
+      : plugin.assets?.map(asset => ({ ...asset })),
   };
   if (updatedPlugin.downloadType === '' && updatedPlugin.tokenEnv === '') {
     delete updatedPlugin.downloadType;
@@ -945,7 +989,10 @@ async function cmdUpdate(args) {
   } else {
     updatedPlugin.sha256 = sha256(buffer);
     for (const item of written.assets) {
-      if (Object.prototype.hasOwnProperty.call(item.asset, 'sha256')) {
+      if (
+        args.assets.length > 0 ||
+        Object.prototype.hasOwnProperty.call(item.asset, 'sha256')
+      ) {
         item.asset.sha256 = sha256(item.buffer);
       }
     }
@@ -1323,5 +1370,6 @@ export {
   AZURE_FILE_QUERY_KEYS,
   assetDest,
   destFromUrl,
+  parseArgs,
   resolveAssetUrl,
 };

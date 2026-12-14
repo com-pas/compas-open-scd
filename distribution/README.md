@@ -127,8 +127,14 @@ npm run plugins:add -- \
   --url  "https://example.com/path/to/plugin.js" \
   [--download-type <type> --token-env <ENV_VAR>] \
   [--dest <path>] \
+  [--asset <relative-path>] \
   [--allow-insecure]
 ```
+
+Repeat `--asset` once per extra file. Each value is a path relative to the
+plugin JavaScript file, for example `bare.css` or `../foundation/nsd.json`.
+The files are downloaded with the plugin. Their SHA-256 hashes are stored
+like the plugin hash. `--allow-insecure` omits those hashes too.
 
 This appends the entry to `remote-plugins.json` and writes the JS and any
 declared `assets` to `distribution/external-plugins` using the URL and
@@ -167,13 +173,18 @@ npm run plugins:update -- \
   [--url <new-url>] \
   [--download-type <type> --token-env <ENV_VAR>] \
   [--dest <new-dest>] \
+  [--asset <relative-path>] \
   [--allow-insecure]
 ```
 
-The `--name` flag is required. Specify at least one of `--url`, `--dest`, or
-both `--download-type` and `--token-env` flags. Omitted values keep their
-current settings. Changing the URL or destination to one already used by
-another plugin is rejected.
+The `--name` flag is required. Specify at least one of `--url`, `--dest`,
+`--asset`, or both `--download-type` and `--token-env` flags. Omitted values
+keep their current settings. Changing the URL or destination to one already
+used by another plugin is rejected.
+
+Repeat `--asset` once per file to replace the asset list. The new files are
+downloaded and hashed like on `plugins:add`. Leave `--asset` out to keep the
+current list.
 
 Pass both authentication flags with non-empty values to set or change the
 authentication. To remove authentication, pass both as empty strings:
@@ -297,7 +308,7 @@ Keep tokens out of `remote-plugins.json`, source control, and Docker build argum
 - Validates HTTPS URLs and SHA256 digests
 - Normalizes destination paths (prevents directory traversal, backslashes, absolute paths)
 - Commands:
-  - **add**: Appends plugin to `remote-plugins.json`, writes JS under `distribution/external-plugins`, computes SHA256
+  - **add**: Appends plugin to `remote-plugins.json`, writes JS and repeated `--asset` files under `distribution/external-plugins`, computes SHA256
   - **update**: Re-downloads plugin and its assets and updates metadata; recomputes SHA256 unless `--allow-insecure`
   - **update-empty-hashes**: Fills `sha256: ""` on plugins and assets and writes those files to disk
   - **delete**: Removes a plugin entry from `remote-plugins.json` by name
@@ -311,10 +322,11 @@ guess a sibling stylesheet. Each `path` is relative to the plugin JavaScript
 file. `../foundation/nsd.json` on
 `oscd-transnetbw-plugins/auto-doc/index.js` is stored at
 `external-plugins/oscd-transnetbw-plugins/foundation/nsd.json`. A path that
-would leave `external-plugins/` is rejected. `plugins:add` does not take asset
-flags; put `assets` in `remote-plugins.json`. `update`, `download`, `verify`,
-and `update-empty-hashes` then fetch those files. `update` keeps the existing
-`assets` list.
+would leave `external-plugins/` is rejected. `plugins:add` and
+`plugins:update` take one repeated `--asset` flag per file. `update` replaces
+the list when the flag is present and keeps it when the flag is omitted.
+`download`, `verify`, and `update-empty-hashes` read the list from
+`remote-plugins.json`.
 
 #### Download caching
 

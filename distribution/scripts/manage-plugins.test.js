@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assetDest, destFromUrl, resolveAssetUrl } from './manage-plugins.js';
+import { assetDest, destFromUrl, parseArgs, resolveAssetUrl } from './manage-plugins.js';
 
 const ITEMS =
   'https://dev.azure.com/ORG/PROJECT/_apis/git/repositories/REPO/items' +
@@ -105,4 +105,20 @@ test('assetDest mirrors the relative path and rejects escapes', () => {
   );
   assert.equal(assetDest('plugin/index.js', '/abs.css'), null);
   assert.equal(resolveAssetUrl(ITEMS, 'https://evil.example/x.js'), null);
+});
+
+test('parseArgs keeps every repeated --asset value', () => {
+  const args = parseArgs([
+    'add',
+    '--name', 'communication-explorer',
+    '--url', 'https://example.com/plugin/index.js',
+    '--asset', 'bare.css',
+    '--asset', 'fonts.css',
+  ]);
+  assert.deepEqual(args.assets, ['bare.css', 'fonts.css']);
+  assert.deepEqual(
+    parseArgs(['update', '--name', 'communication-explorer', '--asset', 'theme.css']).assets,
+    ['theme.css'],
+  );
+  assert.deepEqual(parseArgs(['download']).assets, []);
 });
