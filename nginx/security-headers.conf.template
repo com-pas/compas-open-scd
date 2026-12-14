@@ -5,4 +5,6 @@
 add_header Strict-Transport-Security "max-age=31536000" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "SAMEORIGIN" always;
-add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' ${CSP_SCRIPT_ORIGINS}; style-src 'self' 'unsafe-inline' ${CSP_SCRIPT_ORIGINS}; img-src 'self' data: blob: ${CSP_SCRIPT_ORIGINS}; font-src 'self'; connect-src 'self' ${CSP_SCRIPT_ORIGINS}; media-src 'self' ${CSP_SCRIPT_ORIGINS}; worker-src 'self' blob:; manifest-src 'self'" always;
+# data: is on every directive that lists ${CSP_SCRIPT_ORIGINS}.
+# Publisher (Beta) fetches its NSD JSON from a data: URL.
+add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' data: ${CSP_SCRIPT_ORIGINS}; style-src 'self' 'unsafe-inline' data: ${CSP_SCRIPT_ORIGINS}; img-src 'self' data: blob: ${CSP_SCRIPT_ORIGINS}; font-src 'self'; connect-src 'self' data: ${CSP_SCRIPT_ORIGINS}; media-src 'self' data: ${CSP_SCRIPT_ORIGINS}; worker-src 'self' blob:; manifest-src 'self'" always;
