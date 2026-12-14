@@ -41,7 +41,7 @@ export const officialPlugins = [
   },
     {
     name: 'Subscriber Later Binding',
-    src: '/external-plugins/oscd-subscriber-later-binding/oscd-subscriber-later-binding.js',
+    src: '/external-plugins/compas-danyill-plugins/oscd-subscriber-later-binding/oscd-subscriber-later-binding.js',
     icon: 'link',
     activeByDefault: false,
     kind: 'editor',
@@ -81,7 +81,7 @@ export const officialPlugins = [
   },
   {
     name: 'Publisher',
-    src: '/external-plugins/oscd-publisher/oscd-publisher.js',
+    src: '/external-plugins/compas-oscd-plugins/oscd-publisher/oscd-publisher.js',
     icon: 'publish',
     activeByDefault: true,
     kind: 'editor',
@@ -105,7 +105,7 @@ export const officialPlugins = [
   },
   {
     name: 'Template Generator',
-    src: '/external-plugins/oscd-template-generator/oscd-template-generator.js',
+    src: '/external-plugins/compas-oscd-plugins/oscd-template-generator/oscd-template-generator.js',
     icon: 'copy_all',
     activeByDefault: true,
     kind: 'editor',
@@ -121,7 +121,7 @@ export const officialPlugins = [
   },
   {
     name: 'Template Update',
-    src: '/external-plugins/scl-template-update/scl-template-update.js',
+    src: '/external-plugins/compas-oscd-plugins/scl-template-update/scl-template-update.js',
     icon: 'copy_all',
     activeByDefault: false,
     kind: 'editor',
@@ -129,7 +129,7 @@ export const officialPlugins = [
   },
   {
     name: 'Bay Template',
-    src: '/external-plugins/scl-bay-template/scl-bay-template.js',
+    src: '/external-plugins/compas-oscd-plugins/scl-bay-template/scl-bay-template.js',
     icon: 'edit',
     activeByDefault: false,
     kind: 'editor',
@@ -137,7 +137,7 @@ export const officialPlugins = [
   },
   {
     name: 'Bay Template Editor',
-    src: '/external-plugins/oscd-bay-template-editor/bay-template-editor.js',
+    src: '/external-plugins/compas-oscd-plugins/oscd-bay-template-editor/bay-template-editor.js',
     icon: 'edit',
     activeByDefault: false,
     kind: 'editor',
@@ -238,7 +238,7 @@ export const officialPlugins = [
   },
   {
     name: 'Extract IED',
-    src: '/external-plugins/mbg-ied-extractor/mbg-ied-extractor.js',
+    src: '/external-plugins/compas-meinberg-sync-plugins/mbg-ied-extractor/mbg-ied-extractor.js',
     icon: 'code',
     activeByDefault: true,
     kind: 'menu',
@@ -325,7 +325,7 @@ export const officialPlugins = [
   },
   {
     name: 'Wizarding',
-    src: '/external-plugins/scl-wizarding/scl-wizarding.js',
+    src: '/external-plugins/compas-openenergytools-plugins/scl-wizarding/scl-wizarding.js',
     icon: 'edit',
     activeByDefault: true,
     kind: 'menu',

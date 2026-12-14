@@ -4,7 +4,13 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assetDest, destFromUrl, parseArgs, resolveAssetUrl } from './manage-plugins.js';
+import {
+  assetDest,
+  destFromUrl,
+  isGitHubContentsUrl,
+  parseArgs,
+  resolveAssetUrl,
+} from './manage-plugins.js';
 
 const ITEMS =
   'https://dev.azure.com/ORG/PROJECT/_apis/git/repositories/REPO/items' +
@@ -63,6 +69,44 @@ test('resolveAssetUrl resolves sibling and parent paths against the URL', () => 
   assert.equal(
     resolveAssetUrl(src, '../foundation/nsd.json'),
     'https://transnetbw-openscd.github.io/oscd-transnetbw-plugins/auto-doc/foundation/nsd.json',
+  );
+});
+
+test('resolveAssetUrl keeps a GitHub contents ref on the asset', () => {
+  const branch =
+    'https://api.github.com/repos/OWNER/REPO/contents/plugins/index.js?ref=develop';
+  assert.equal(
+    resolveAssetUrl(branch, 'style.css'),
+    'https://api.github.com/repos/OWNER/REPO/contents/plugins/style.css?ref=develop',
+  );
+  assert.equal(isGitHubContentsUrl(branch), true);
+
+  const sha =
+    'https://api.github.com/repos/ORG/REPO/contents/plugin.js?ref=abc123';
+  assert.equal(
+    resolveAssetUrl(sha, 'assets/nsd.json'),
+    'https://api.github.com/repos/ORG/REPO/contents/assets/nsd.json?ref=abc123',
+  );
+  assert.equal(
+    resolveAssetUrl(sha, '../foundation/nsd.json'),
+    'https://api.github.com/repos/ORG/REPO/foundation/nsd.json?ref=abc123',
+  );
+  assert.equal(
+    isGitHubContentsUrl('https://example.github.io/plugins/index.js?ref=develop'),
+    false,
+  );
+});
+
+test('resolveAssetUrl keeps every query parameter on the asset', () => {
+  const src =
+    'https://cdn.example/plugins/index.js?ref=develop&scope=org%2Fteam&x=1';
+  assert.equal(
+    resolveAssetUrl(src, 'style.css'),
+    'https://cdn.example/plugins/style.css?ref=develop&scope=org%2Fteam&x=1',
+  );
+  assert.equal(
+    resolveAssetUrl(src, '../foundation/nsd.json'),
+    'https://cdn.example/foundation/nsd.json?ref=develop&scope=org%2Fteam&x=1',
   );
 });
 

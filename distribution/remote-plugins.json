@@ -97,6 +97,124 @@
           "sha256": "4c26d22886cb8d348f5f02f272ec9314db6c452d046d31498231ecdf2205009a"
         }
       ]
+    },
+    {
+      "name": "mbg-ied-extractor",
+      "url": "https://api.github.com/repos/meinberg-sync/mbg-ied-extractor/contents/mbg-ied-extractor.js?ref=0ee37bd5a5d67c13916fddcd928bb77f6c5e370b",
+      "dest": "compas-meinberg-sync-plugins/mbg-ied-extractor/mbg-ied-extractor.js",
+      "sha256": "f8c1aaade70b170172e69f392fb33401430b6473d28fd3b891ab6412670a29c8"
+    },
+    {
+      "name": "oscd-subscriber-later-binding",
+      "url": "https://api.github.com/repos/danyill/oscd-subscriber-later-binding/contents/oscd-subscriber-later-binding.js?ref=8ad609be13a12c6f2dce7cd7dd0a2debff5c6161",
+      "dest": "compas-danyill-plugins/oscd-subscriber-later-binding/oscd-subscriber-later-binding.js",
+      "sha256": "b7ffc51b65221936472f51360e3620dbdbba3f5d57f5265a6fc8861f6f953f0b",
+      "assets": [
+        {
+          "path": "assets/nsd-0a370a57.json",
+          "sha256": "6d4c32af6316e2ec4c116d16820e46e7f44a6fa9be42081cc7e200dd9142d821"
+        }
+      ]
+    },
+    {
+      "name": "oscd-editor-ied",
+      "url": "https://api.github.com/repos/OMICRONEnergyOSS/oscd-editor-ied/contents/oscd-editor-ied.js?ref=4be8dd799f0710a0044b57ef74ce9a24e7d09916",
+      "dest": "compas-OMICRONEnergyOSS-plugins/oscd-editor-ied/oscd-editor-ied.js",
+      "sha256": "46bc6832a63adac1a9e23c01a3627a9976f39bfe2310da7883b731b7e647d3dd",
+      "assets": [
+        {
+          "path": "assets/nsd-BZ5JISRf.json",
+          "sha256": "6d4c32af6316e2ec4c116d16820e46e7f44a6fa9be42081cc7e200dd9142d821"
+        }
+      ]
+    },
+    {
+      "name": "scl-wizarding",
+      "url": "https://api.github.com/repos/openenergytools/scl-wizarding/contents/scl-wizarding.js?ref=58d0d7d384cfa17d5b3d7d905cbf958b728ac515",
+      "dest": "compas-openenergytools-plugins/scl-wizarding/scl-wizarding.js",
+      "sha256": "e24552dcfcd9aca9137ec47975e6a3bd048b997ea34396de3661eaabbd1f7a75",
+      "assets": [
+        {
+          "path": "assets/nsd-0a370a57.json",
+          "sha256": "6d4c32af6316e2ec4c116d16820e46e7f44a6fa9be42081cc7e200dd9142d821"
+        },
+        {
+          "path": "ace/ext-searchbox.js",
+          "sha256": "dcba1039cf6b58f2935a565d0898a4e1c3710c4902276f10a58723e006b5e4d7"
+        },
+        {
+          "path": "ace/mode-xml.js",
+          "sha256": "50ebffdf71d5cebd46a72b9fb5af7ca438d73c13a947e71c32b3cfaa237c4389"
+        },
+        {
+          "path": "ace/theme-oscd_custom.js",
+          "sha256": "020532f8e8808d939deda24fb1179f8273b99724bcdf8fef2f04d026a26a9af5"
+        },
+        {
+          "path": "ace/worker-xml.js",
+          "sha256": "32fd826ad410172b2823373844707fdc51fdc2799d0a787da396f5bf64dcbb0c"
+        }
+      ]
+    },
+    {
+      "name": "oscd-publisher",
+      "url": "https://api.github.com/repos/com-pas/oscd-publisher/contents/oscd-publisher.js?ref=7a37f1df65240c3af673816e41ae2cd625a44b8e",
+      "dest": "compas-oscd-plugins/oscd-publisher/oscd-publisher.js",
+      "sha256": "400b6dfbf5c7a45d518b32d0ec2e95e4c04634cc37c64047438ddfdee6cc23f1",
+      "assets": [
+        {
+          "path": "assets/nsd-0a370a57.json",
+          "sha256": "6d4c32af6316e2ec4c116d16820e46e7f44a6fa9be42081cc7e200dd9142d821"
+        }
+      ]
+    },
+    {
+      "name": "oscd-template-generator",
+      "url": "https://api.github.com/repos/com-pas/oscd-template-generator/contents/oscd-template-generator.js?ref=d955591b848de5a56c53d7346707a2a6304c2fbc",
+      "dest": "compas-oscd-plugins/oscd-template-generator/oscd-template-generator.js",
+      "sha256": "babde9acbf5368fdd22b5df2382f80781edec9cbcf8792dfd020716798055406",
+      "assets": [
+        {
+          "path": "assets/nsd-0a370a57.json",
+          "sha256": "6d4c32af6316e2ec4c116d16820e46e7f44a6fa9be42081cc7e200dd9142d821"
+        }
+      ]
+    },
+    {
+      "name": "scl-template-update",
+      "url": "https://api.github.com/repos/com-pas/scl-template-update/contents/scl-template-update.js?ref=331c04f637667bb2cc493af67264656c8b1c3ccf",
+      "dest": "compas-oscd-plugins/scl-template-update/scl-template-update.js",
+      "sha256": "1f3c78cd302898729f7809cb92465d0e42ab27d14ed86b52f6070c85cead8a4d",
+      "assets": [
+        {
+          "path": "assets/nsd-0a370a57.json",
+          "sha256": "6d4c32af6316e2ec4c116d16820e46e7f44a6fa9be42081cc7e200dd9142d821"
+        }
+      ]
+    },
+    {
+      "name": "scl-bay-template",
+      "url": "https://api.github.com/repos/com-pas/scl-bay-template/contents/scl-bay-template.js?ref=a9317ee44b3c76ccbaf7885e59a9ebbfec09105a",
+      "dest": "compas-oscd-plugins/scl-bay-template/scl-bay-template.js",
+      "sha256": "3e54fa16a100c8dad543813660933512f4cf35f8adc24c23b985cd3a3b3b2160",
+      "assets": [
+        {
+          "path": "assets/nsd-0a370a57.json",
+          "sha256": "6d4c32af6316e2ec4c116d16820e46e7f44a6fa9be42081cc7e200dd9142d821"
+        }
+      ]
+    },
+    {
+      "name": "oscd-bay-template-editor",
+      "url": "https://api.github.com/repos/com-pas/oscd-bay-template-editor/contents/bay-template-editor.js?ref=ffa6b022afea583c627c3c43ee9e36eea8e8d2b7",
+      "dest": "compas-oscd-plugins/oscd-bay-template-editor/bay-template-editor.js",
+      "sha256": "721c94c97f25fa261ea2995fcc56e6cfffe29d07c3d4edb17db95951561725b2",
+      "assets": [
+        {
+          "path": "assets/nsd-0a370a57.json",
+          "sha256": "6d4c32af6316e2ec4c116d16820e46e7f44a6fa9be42081cc7e200dd9142d821"
+        }
+      ]
     }
   ]
 }

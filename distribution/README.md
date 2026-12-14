@@ -105,7 +105,9 @@ empty tokens fail without anonymous fallback. The same authentication applies
 to declared assets. For an Azure URL, a relative asset path is applied to the
 first present query parameter of `subPath` and `path`. The other query
 parameters stay as they are, including branch and API version. Other URLs
-resolve the asset against the URL path. `--allow-insecure` only controls hash
+resolve the asset against the URL path and keep the query string, so a GitHub
+`ref` commit pin stays on every asset. A GitHub contents URL is requested as
+the raw file even without a token. `--allow-insecure` only controls hash
 verification, not authentication.
 
 ### Configuration validation

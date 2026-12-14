@@ -261,7 +261,23 @@ function resolveAssetUrl(srcUrl, relativePath) {
   }
   const resolved = new URL(relativePath, srcUrl);
   if (resolved.origin !== url.origin) return null;
+  // The query is not part of the relative asset path. Keep it, including
+  // GitHub ?ref=develop and a commit pin.
+  if (url.search) resolved.search = url.search;
   return resolved.href;
+}
+
+// GitHub contents URLs return JSON metadata unless the raw media type is set.
+function isGitHubContentsUrl(urlStr) {
+  let url;
+  try {
+    url = new URL(urlStr);
+  } catch {
+    return false;
+  }
+  const github = REGEX_GITHUB_CONTENTS_API.exec(url.pathname);
+  if (!github) return false;
+  return url.hostname === 'api.github.com' || Boolean(github.groups.enterprise);
 }
 
 // Destination of an asset relative to the plugin JS dest. null when the result
@@ -743,6 +759,9 @@ async function download(urlStr, auth = {}) {
         `Untrusted origin "${url.origin}" for auth type "${auth.downloadType}".`,
       );
     }
+  }
+  if (!headers.Accept && isGitHubContentsUrl(requestUrl)) {
+    headers.Accept = 'application/vnd.github.raw+json';
   }
   const response = await fetch(requestUrl, {
     headers: headers,
@@ -1370,6 +1389,7 @@ export {
   AZURE_FILE_QUERY_KEYS,
   assetDest,
   destFromUrl,
+  isGitHubContentsUrl,
   parseArgs,
   resolveAssetUrl,
 };

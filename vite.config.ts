@@ -7,6 +7,9 @@ const externalPluginsPath = (existsSync('distribution/external-plugins')
   : [])
 
 export default defineConfig({
+  // Default 'spa' rewrites missing URLs (including *.js fetches with Accept: */*)
+  // to index.html. This app has no path-based client routes.
+  appType: 'mpa',
   plugins: [
     viteStaticCopy({
       targets: [
