@@ -1,8 +1,23 @@
-# worker-src blob: is only for ACE. The bundled editor sets
-# loadWorkerFromBlob true and starts its syntax worker from
-# URL.createObjectURL. The schema validator and ELK use a
-# same-origin script URL, which 'self' already allows.
+# ${CSP_SCRIPT_ORIGINS} is the origins column. An empty value adds no host.
+# connect-src data: is Publisher (Beta) fetching NSD JSON from a data: URL.
+# script-src has no data:. 'wasm-unsafe-eval' allows WebAssembly.instantiate
+# for /js/xmlvalidate.wasm. It does not allow eval() or new Function().
+# worker-src blob: is only for ACE (loadWorkerFromBlob, URL.createObjectURL).
+# The schema validator and ELK use a same-origin script URL ('self').
+#
+# | directive    | 'self' | data: | origins | other                     |
+# | script-src   | yes    |       | yes     | 'wasm-unsafe-eval'        |
+# | style-src    | yes    | yes   | yes     | 'unsafe-inline'           |
+# | img-src      | yes    | yes   | yes     | blob:                     |
+# | font-src     | yes    |       |         |                           |
+# | connect-src  | yes    | yes   | yes     |                           |
+# | media-src    | yes    | yes   | yes     |                           |
+# | worker-src   | yes    |       |         | blob:                     |
+# | manifest-src | yes    |       |         |                           |
+#
+# default-src, base-uri, frame-ancestors, and form-action are 'self'.
+# object-src is 'none'.
 add_header Strict-Transport-Security "max-age=31536000" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "SAMEORIGIN" always;
-add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' ${CSP_SCRIPT_ORIGINS}; style-src 'self' 'unsafe-inline' ${CSP_SCRIPT_ORIGINS}; img-src 'self' data: blob: ${CSP_SCRIPT_ORIGINS}; font-src 'self'; connect-src 'self' ${CSP_SCRIPT_ORIGINS}; media-src 'self' ${CSP_SCRIPT_ORIGINS}; worker-src 'self' blob:; manifest-src 'self'" always;
+add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' ${CSP_SCRIPT_ORIGINS}; style-src 'self' 'unsafe-inline' data: ${CSP_SCRIPT_ORIGINS}; img-src 'self' data: blob: ${CSP_SCRIPT_ORIGINS}; font-src 'self'; connect-src 'self' data: ${CSP_SCRIPT_ORIGINS}; media-src 'self' data: ${CSP_SCRIPT_ORIGINS}; worker-src 'self' blob:; manifest-src 'self'" always;

@@ -5,8 +5,9 @@
 # exit 1 does not stop the container. A missing origins file or any line
 # that is not https://host (no path) aborts startup. An empty file is valid
 # and leaves script-src at 'self' and 'wasm-unsafe-eval',
-# style-src at 'self' and 'unsafe-inline', img-src at 'self' data: blob:,
-# media-src at 'self', and connect-src at 'self'.
+# style-src at 'self', 'unsafe-inline', and data:,
+# img-src at 'self', data:, and blob:,
+# and media-src and connect-src at 'self' and data:.
 set -e
 
 origins_file=/etc/nginx/csp-script-origins.txt
