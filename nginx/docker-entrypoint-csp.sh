@@ -4,7 +4,7 @@
 # A script under /docker-entrypoint.d/ runs in a pipeline subshell, where
 # exit 1 does not stop the container. A missing origins file or any line
 # that is not https://host (no path) aborts startup. An empty file is valid
-# and leaves script-src at 'self', 'wasm-unsafe-eval', and data:,
+# and leaves script-src at 'self' and 'wasm-unsafe-eval',
 # style-src at 'self', 'unsafe-inline', and data:,
 # img-src at 'self', data:, and blob:,
 # and media-src and connect-src at 'self' and data:.
