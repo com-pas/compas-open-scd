@@ -170,13 +170,29 @@
     },
     {
       "name": "oscd-template-generator",
-      "url": "https://api.github.com/repos/com-pas/oscd-template-generator/contents/oscd-template-generator.js?ref=d955591b848de5a56c53d7346707a2a6304c2fbc",
+      "url": "https://api.github.com/repos/com-pas/oscd-template-generator/contents/oscd-template-generator.js?ref=3113203af3a124625449fa4790cc005b03e72252",
       "dest": "compas-oscd-plugins/oscd-template-generator/oscd-template-generator.js",
-      "sha256": "babde9acbf5368fdd22b5df2382f80781edec9cbcf8792dfd020716798055406",
+      "sha256": "672c0c387c48bef58dbd17933406d404a9e114f74993e3b1a09993e7fb144605",
       "assets": [
         {
           "path": "assets/nsd-0a370a57.json",
           "sha256": "6d4c32af6316e2ec4c116d16820e46e7f44a6fa9be42081cc7e200dd9142d821"
+        },
+        {
+          "path": "ace/mode-xml.js",
+          "sha256": "50ebffdf71d5cebd46a72b9fb5af7ca438d73c13a947e71c32b3cfaa237c4389"
+        },
+        {
+          "path": "ace/theme-solarized_dark.js",
+          "sha256": "484cfbed9c00015742724af9a8ecc3f37dc4ca44aeac8dee57d8ecc8842daed4"
+        },
+        {
+          "path": "ace/theme-solarized_light.js",
+          "sha256": "8df63733b35ebe15a8359b1ee26f1e290069af0bdc56e6691c8c5f78a0c01a8f"
+        },
+        {
+          "path": "ace/worker-xml.js",
+          "sha256": "32fd826ad410172b2823373844707fdc51fdc2799d0a787da396f5bf64dcbb0c"
         }
       ]
     },
