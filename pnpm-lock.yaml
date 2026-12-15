@@ -20,6 +20,9 @@ importers:
       '@compas-oscd/plugins':
         specifier: 0.2.0
         version: 0.2.0
+      '@compas-oscd/scl-template-update':
+        specifier: 0.0.1
+        version: 0.0.1
       '@compas-oscd/xml':
         specifier: 0.0.6
         version: 0.0.6
@@ -871,6 +874,9 @@ packages:
   '@compas-oscd/plugins@0.2.0':
     resolution: {integrity: sha512-WiSnY7+lo/tDm9AISRFjTtzlXZxowgJNZWSvai+5J7wpNj4f+K2r+pMJUS6HTdz5kU4FcbWat7+6geu5TkTdfw==}
 
+  '@compas-oscd/scl-template-update@0.0.1':
+    resolution: {integrity: sha512-wnsKfXBiOq8+Q9Aarq1p1l9fX7aGU1N5rjkAI2wK7YnT7Tp8Yqc8s1mCB/YA9VjcSd4HO2BTXlgez5nfMXFOqQ==}
+
   '@compas-oscd/xml@0.0.1':
     resolution: {integrity: sha512-pAfpo0ekenyKDLf4IjokMf0ej+L8U4BbHxxJVvKr6/NCdnletXCRoh2zPNIvjWCp4GTq/oIbM1ZInPwa86YLig==}
 
@@ -1458,6 +1464,9 @@ packages:
   '@openenergytools/scl-text-field@2.0.2':
     resolution: {integrity: sha512-VqlwWkogqfcUckOj1DMMzTgPWGn2HZWPSVEAwNsq1sUo5q0Bt79bKNGVr7aYxINRxjMC/avAkxXH5Y62Kh+Lww==}
 
+  '@openenergytools/tree-grid@1.0.1':
+    resolution: {integrity: sha512-yw1vJRmbfSl4YwE8ZdHQuMU/lgeW8PkJWnh6gFpF34+CJoUmv5goDoIj3U2J7Ex11+sUrbX0e/CAmcuf4NaWlg==}
+
   '@openscd/oscd-api@0.1.5':
     resolution: {integrity: sha512-SPm79bIqhSSxYMfnHIIwfuNpQa+UyJPY4Gxl6MVjHLY1jOkhevL+k/FfI4g08v3RdMG/+2MYu6ZxpB4zuQU5ZQ==}
 
@@ -1466,6 +1475,9 @@ packages:
 
   '@openscd/oscd-editor@1.8.0':
     resolution: {integrity: sha512-tebDceFbMDPiSoRAEA5X3qBVM+RJo+t6bKL0EBNeuHZ7LZPuprQWnligmeXZ3AfULbC24azxffjWxqSyulgMAw==}
+
+  '@openscd/scl-lib@2.0.0':
+    resolution: {integrity: sha512-Fk3JaTELoMXpUIUbyGECbd83CfdU74sa0h0fzO5Q4qtJAQNcxf8Aba9jJcbgbz+PWz9G1m6CcWH8aZzD07g9/w==}
 
   '@openscd/scl-lib@2.0.2':
     resolution: {integrity: sha512-NdvRXTE1dx9hvPGsPkHlnXDrr+dW9KKvt1p9LL3NrZUjCEJUNnVDZ1kH/qiwmngqQ6D6x/h43bsBshZgz1oERA==}
@@ -1616,6 +1628,9 @@ packages:
 
   '@scopedelement/material-web@3.12.0':
     resolution: {integrity: sha512-XlmUAbioacwGl3Rb56rOw9DT97wrWrKleSP2Zlte96mC8pyZUYqgNo5QIhosRDHvrer/cWpA0yEPT5/jKXkeZA==}
+
+  '@scopedelement/material-web@3.5.0':
+    resolution: {integrity: sha512-Xug5X3mKJYz2FP1w9puoZGB8qkhS1CSxNjJI8lJbJpPqZgVePsCyBymqRvKBqXF2c4CpWcMq/0Eymy37Wmvumw==}
 
   '@simple-libs/child-process-utils@1.0.2':
     resolution: {integrity: sha512-/4R8QKnd/8agJynkNdJmNw2MBxuFTRcNFnE5Sg/G+jkSsV8/UBgULMzhizWWW42p8L5H7flImV2ATi79Ove2Tw==}
@@ -6989,6 +7004,15 @@ snapshots:
       marked: 4.3.0
       panzoom: 9.4.4
 
+  '@compas-oscd/scl-template-update@0.0.1':
+    dependencies:
+      '@omicronenergy/oscd-ui': 0.0.11
+      '@open-wc/scoped-elements': 3.0.10
+      '@openenergytools/tree-grid': 1.0.1
+      '@openscd/oscd-api': 0.1.6
+      '@openscd/scl-lib': 2.0.0
+      lit: 3.3.3
+
   '@compas-oscd/xml@0.0.1': {}
 
   '@compas-oscd/xml@0.0.6': {}
@@ -8440,6 +8464,14 @@ snapshots:
     optionalDependencies:
       '@rollup/rollup-linux-x64-gnu': 4.67.4
 
+  '@openenergytools/tree-grid@1.0.1':
+    dependencies:
+      '@open-wc/scoped-elements': 3.0.10
+      '@scopedelement/material-web': 3.5.0
+      lit: 3.3.3
+    optionalDependencies:
+      '@rollup/rollup-linux-x64-gnu': 4.67.4
+
   '@openscd/oscd-api@0.1.5':
     dependencies:
       tslib: 2.8.1
@@ -8451,6 +8483,10 @@ snapshots:
   '@openscd/oscd-editor@1.8.0':
     dependencies:
       '@openscd/oscd-api': 0.1.6
+
+  '@openscd/scl-lib@2.0.0':
+    dependencies:
+      '@openscd/oscd-api': 0.1.5
 
   '@openscd/scl-lib@2.0.2':
     dependencies:
@@ -8559,6 +8595,12 @@ snapshots:
   '@rtsao/scc@1.1.0': {}
 
   '@scopedelement/material-web@3.12.0':
+    dependencies:
+      '@open-wc/scoped-elements': 3.0.10
+      lit: 3.3.3
+      tslib: 2.8.1
+
+  '@scopedelement/material-web@3.5.0':
     dependencies:
       '@open-wc/scoped-elements': 3.0.10
       lit: 3.3.3

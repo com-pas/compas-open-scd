@@ -197,18 +197,6 @@
       ]
     },
     {
-      "name": "scl-template-update",
-      "url": "https://api.github.com/repos/com-pas/scl-template-update/contents/scl-template-update.js?ref=331c04f637667bb2cc493af67264656c8b1c3ccf",
-      "dest": "compas-oscd-plugins/scl-template-update/scl-template-update.js",
-      "sha256": "1f3c78cd302898729f7809cb92465d0e42ab27d14ed86b52f6070c85cead8a4d",
-      "assets": [
-        {
-          "path": "assets/nsd-0a370a57.json",
-          "sha256": "6d4c32af6316e2ec4c116d16820e46e7f44a6fa9be42081cc7e200dd9142d821"
-        }
-      ]
-    },
-    {
       "name": "scl-bay-template",
       "url": "https://api.github.com/repos/com-pas/scl-bay-template/contents/scl-bay-template.js?ref=a9317ee44b3c76ccbaf7885e59a9ebbfec09105a",
       "dest": "compas-oscd-plugins/scl-bay-template/scl-bay-template.js",

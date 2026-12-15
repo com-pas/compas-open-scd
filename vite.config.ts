@@ -12,7 +12,14 @@ export default defineConfig({
       targets: [
         ...externalPluginsPath,
         { src: 'packages/external-plugins/**/*', dest: 'external-plugins', rename: { stripBase: 2 } },
-        { src: 'packages/external-plugins/IedEditor.js', dest: 'external-plugins', rename: { stripBase: 2 } }
+        { src: 'packages/external-plugins/IedEditor.js', dest: 'external-plugins', rename: { stripBase: 2 } },
+        // The bundle fetches assets/ next to itself. stripBase drops
+        // node_modules/@compas-oscd/scl-template-update/dist.
+        {
+          src: 'node_modules/@compas-oscd/scl-template-update/dist/**/*',
+          dest: 'external-plugins/compas-oscd-plugins/scl-template-update',
+          rename: { stripBase: 4 },
+        },
       ]
     })
   ],
