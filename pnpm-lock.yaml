@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@compas-oscd/open-scd': 0.36.2
+  '@compas-oscd/open-scd': 0.37.0
 
 importers:
 
@@ -15,8 +15,8 @@ importers:
         specifier: 0.3.0
         version: 0.3.0
       '@compas-oscd/open-scd':
-        specifier: 0.36.2
-        version: 0.36.2
+        specifier: 0.37.0
+        version: 0.37.0
       '@compas-oscd/plugins':
         specifier: 0.2.0
         version: 0.2.0
@@ -865,8 +865,8 @@ packages:
   '@compas-oscd/core@0.3.0':
     resolution: {integrity: sha512-iXo785DEM420b+of/SHq339snWzV1qw5RWUoqYXfUOlohrpvz0p+ta0vrFkA8STHiEDmDaS/D/dNeGXMue+zBQ==}
 
-  '@compas-oscd/open-scd@0.36.2':
-    resolution: {integrity: sha512-D5PdZrKguGuamPdem613NdvSk1Pe3diUDY6oVgJj/gLR3CfZVJ9CU43EFbBdbvWNsYeHLpW5HU8DIf+vdT8Z/A==}
+  '@compas-oscd/open-scd@0.37.0':
+    resolution: {integrity: sha512-1Z4JJW4cjVOfwc1DMgFgjxq1OjCDFaQT6y6Ja+UCW+vs/toocANlSo1CT3XrKDvNnBzcAR5lMNzEjRyAqSLt+w==}
 
   '@compas-oscd/plugins@0.2.0':
     resolution: {integrity: sha512-WiSnY7+lo/tDm9AISRFjTtzlXZxowgJNZWSvai+5J7wpNj4f+K2r+pMJUS6HTdz5kU4FcbWat7+6geu5TkTdfw==}
@@ -1180,16 +1180,8 @@ packages:
     resolution: {integrity: sha512-7xLlW2B1wMnCi2JSlOELELPEUda0w6bWpjn4LB4UPi1hAWG8VR+Rn5rR6q4NDav9pad+qA7+PGjNlE32xVUm7g==}
     deprecated: MWC beta is longer supported. Please upgrade to @material/web
 
-  '@material/mwc-top-app-bar-fixed@0.22.1':
-    resolution: {integrity: sha512-ZpQGKmqmSHp1izqX1U0S+3E8s5xLSB81cjFlQPFKG6arU6TO8Xqyzd05JPfFHfau5aZeHQuJB0MOGN2QT31UCw==}
-    deprecated: MWC beta is longer supported. Please upgrade to @material/web
-
   '@material/mwc-top-app-bar-fixed@0.27.0':
     resolution: {integrity: sha512-kU1RKmx8U7YCbsBuAXfNLtu+V/Jwos+o2mSY94tZpv36dIsvcsGQ4pB2zW0EaU8g9bQVdwLMVxj4oooxSmbZXw==}
-    deprecated: MWC beta is longer supported. Please upgrade to @material/web
-
-  '@material/mwc-top-app-bar@0.22.1':
-    resolution: {integrity: sha512-SHQLjMrHRYsJaT0+8rNjkYW9LDi93AsGX+USuCYhVPeMhBUcqVmr09lTCqj3xyJ3JAy43XONPhtXjxlMT1jCNg==}
     deprecated: MWC beta is longer supported. Please upgrade to @material/web
 
   '@material/mwc-top-app-bar@0.27.0':
@@ -1268,9 +1260,6 @@ packages:
   '@material/tokens@14.0.0':
     resolution: {integrity: sha512-SXgB9VwsKW4DFkHmJfDIS0x0cGdMWC1D06m6z/WQQ5P5j6/m0pKrbHVlrLzXcRjau+mFhXGvj/KyPo9Pp/Rc8Q==}
 
-  '@material/top-app-bar@12.0.0-canary.22d29cbb4.0':
-    resolution: {integrity: sha512-fTS0kOHyUAKBhtz8olDvsCtZ6VxJEJ5QNUAZdHbJsTjig87poLLUP2CKJ18t5DjzW/KFMFjNYMSbah6NOREvqg==}
-
   '@material/top-app-bar@14.0.0-canary.53b3cad2f.0':
     resolution: {integrity: sha512-9vPLLxUbNrWNCPGHoIeIUtyXWQUNh+yQwnkTYVkVAVEb1CsWb2D+/NefytfvyFtXWBFQLybAeG5RH0ZqdcgQBQ==}
 
@@ -1324,6 +1313,7 @@ packages:
 
   '@omicronenergy/oscd-api@0.1.3':
     resolution: {integrity: sha512-+bXly0FU+SrfQ8zElC5E+I61ly9ssZfWcGXfT+iK0xrJtQl61pKthge3Njq6VGixwFqwu1WETALcEec0TpkRgg==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   '@omicronenergy/oscd-background-editv1@0.0.6':
     resolution: {integrity: sha512-t/dSSYhrOkbK7zxEXb5iP4au9VN9M0J8tA/LnY+BP4AsxMuIACnMDoeyauBrGVfPf3vIP1Dd1x1olxz23fKEWg==}
@@ -1342,6 +1332,7 @@ packages:
 
   '@omicronenergy/oscd-editor@1.7.1':
     resolution: {integrity: sha512-oPhfvEXS4ZsBJJzD5xggIRG69W0bEpM3GNzabunR060qUkBhR5K90N7RSTvCy8Wu3YZgr2Aw+RKRtfbXF1P39Q==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   '@omicronenergy/oscd-material-web-base@2.4.1':
     resolution: {integrity: sha512-hL+Vg3TYyZqnha+7NLdX1Rqvl9a7jyx9tt54YD3viZbJRbGggqUeQBwNkvpAA94958nhcjszvY+T/LjtplsO+Q==}
@@ -1351,12 +1342,15 @@ packages:
 
   '@omicronenergy/oscd-menu-open@0.0.6':
     resolution: {integrity: sha512-3AQp8nF3RpfoICNq4qxJAMRC0Ifqq2+SrzTwyV3YXcjOpLcxKWYYVdlWEo+hUjjn0nnoWB1+Doz6tGWfZeqOvg==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   '@omicronenergy/oscd-menu-save@0.0.1':
     resolution: {integrity: sha512-g0Bl7NOflkbhAidqXSIpyjgiDr5aDernct14zkAIZI9P6zRgs1T2pTJCJddsfzgCvrdRVLKgO8NvgAozrGQ/Qw==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   '@omicronenergy/oscd-menu-save@0.0.2':
     resolution: {integrity: sha512-+r9ZldhrrIwzGTbE4AY5bQeKDIGmoMawyNbDpYXMvHA7TjunyDWgOm1LgfW1IACMOnWyDmJqBnFJNujwtbqd1Q==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   '@omicronenergy/oscd-scl-dialogs@0.0.13':
     resolution: {integrity: sha512-fduC7lpEaH+07CD4j0nzT+qg+dP1U5/EDEGQtue3VERvoPeee9cvZVEMh1+GFjdlTj1kIeuYSH9LIeePpROKsg==}
@@ -6932,7 +6926,7 @@ snapshots:
       '@openscd/oscd-api': 0.1.6
       lit: 2.8.0
 
-  '@compas-oscd/open-scd@0.36.2':
+  '@compas-oscd/open-scd@0.37.0':
     dependencies:
       '@compas-oscd/core': 0.3.0
       '@compas-oscd/xml': 0.0.1
@@ -6955,7 +6949,6 @@ snapshots:
       '@material/mwc-tab-bar': 0.22.1
       '@material/mwc-textarea': 0.22.1
       '@material/mwc-textfield': 0.22.1
-      '@material/mwc-top-app-bar-fixed': 0.22.1
       '@openscd/oscd-api': 0.1.6
       '@openscd/oscd-editor': 1.8.0
       ace-custom-element: 1.6.5
@@ -6969,7 +6962,7 @@ snapshots:
   '@compas-oscd/plugins@0.2.0':
     dependencies:
       '@compas-oscd/core': 0.3.0
-      '@compas-oscd/open-scd': 0.36.2
+      '@compas-oscd/open-scd': 0.37.0
       '@compas-oscd/xml': 0.0.6
       '@material/dialog': 14.0.0
       '@material/mwc-button': 0.22.1
@@ -7637,26 +7630,11 @@ snapshots:
       lit-html: 1.4.1
       tslib: 2.8.1
 
-  '@material/mwc-top-app-bar-fixed@0.22.1':
-    dependencies:
-      '@material/mwc-top-app-bar': 0.22.1
-      '@material/top-app-bar': 12.0.0-canary.22d29cbb4.0
-      lit-element: 2.5.1
-      tslib: 2.8.1
-
   '@material/mwc-top-app-bar-fixed@0.27.0':
     dependencies:
       '@material/mwc-top-app-bar': 0.27.0
       '@material/top-app-bar': 14.0.0-canary.53b3cad2f.0
       lit: 2.8.0
-      tslib: 2.8.1
-
-  '@material/mwc-top-app-bar@0.22.1':
-    dependencies:
-      '@material/mwc-base': 0.22.1
-      '@material/top-app-bar': 12.0.0-canary.22d29cbb4.0
-      lit-element: 2.5.1
-      lit-html: 1.4.1
       tslib: 2.8.1
 
   '@material/mwc-top-app-bar@0.27.0':
@@ -7885,18 +7863,6 @@ snapshots:
   '@material/tokens@14.0.0':
     dependencies:
       '@material/elevation': 14.0.0
-
-  '@material/top-app-bar@12.0.0-canary.22d29cbb4.0':
-    dependencies:
-      '@material/animation': 12.0.0-canary.22d29cbb4.0
-      '@material/base': 12.0.0-canary.22d29cbb4.0
-      '@material/elevation': 12.0.0-canary.22d29cbb4.0
-      '@material/ripple': 12.0.0-canary.22d29cbb4.0
-      '@material/rtl': 12.0.0-canary.22d29cbb4.0
-      '@material/shape': 12.0.0-canary.22d29cbb4.0
-      '@material/theme': 12.0.0-canary.22d29cbb4.0
-      '@material/typography': 12.0.0-canary.22d29cbb4.0
-      tslib: 2.8.1
 
   '@material/top-app-bar@14.0.0-canary.53b3cad2f.0':
     dependencies:
