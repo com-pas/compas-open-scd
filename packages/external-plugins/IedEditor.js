@@ -1,1 +1,1 @@
-export { OscdEditorIED as default } from './oscd-editor-ied/oscd-editor-ied.js'
+export { OscdEditorIED as default } from './compas-OMICRONEnergyOSS-plugins/oscd-editor-ied/oscd-editor-ied.js'
