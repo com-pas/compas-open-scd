@@ -33,7 +33,7 @@ import {
 import { ActionDetail } from '@material/mwc-list';
 
 import { officialPlugins as builtinPlugins } from '../public/js/plugins.js';
-import type { PluginSet, Plugin as CorePlugin } from '@compas-oscd/core';
+import type { Plugin as CorePlugin } from '@compas-oscd/core';
 import { XMLEditor } from '@openscd/oscd-editor';
 import {
   newConfigurePluginEvent,
@@ -49,16 +49,73 @@ import { registerCompasPlugins, CompasPluginSrc } from './compas-plugins.js';
 
 const LNODE_LIB_DOC_ID = 'fc55c46d-c109-4ccd-bf66-9f1d0e135689';
 
-interface MenuPluginConfig
-  extends Omit<Plugin, 'position' | 'kind' | 'active'> {
-  position?: MenuPosition | number;
+interface ListedPluginConfig {
+  name?: string;
+  src?: string;
+  icon?: string;
   active?: boolean;
+  activeByDefault?: boolean;
+  requireDoc?: boolean;
+  position?: MenuPosition | number;
 }
 
-interface EditorPluginConfig
-  extends Omit<Plugin, 'position' | 'kind' | 'active'> {
-  position?: undefined;
-  active?: boolean;
+interface ListedPluginSet {
+  menu?: ListedPluginConfig[];
+  editor?: ListedPluginConfig[];
+  validator?: ListedPluginConfig[];
+}
+
+function isCustomerPluginSet(value: unknown): value is ListedPluginSet {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
+  }
+  const set = value as Record<string, unknown>;
+  return (['menu', 'editor', 'validator'] as const).every(key => {
+    const list = set[key];
+    return list === undefined || Array.isArray(list);
+  });
+}
+
+function isAppendedPlugin(
+  plugin: unknown,
+  shippedSrcs: Set<string>
+): plugin is ListedPluginConfig & { name: string; src: string } {
+  if (plugin === null || typeof plugin !== 'object') {
+    return false;
+  }
+  const entry = plugin as ListedPluginConfig;
+  return (
+    typeof entry.name === 'string' &&
+    entry.name !== '' &&
+    typeof entry.src === 'string' &&
+    entry.src !== '' &&
+    !shippedSrcs.has(entry.src)
+  );
+}
+
+function appendedPlugins(
+  plugins: ListedPluginConfig[] | undefined,
+  kind: PluginKind,
+  shippedSrcs: Set<string>
+): Plugin[] {
+  const parsed: Plugin[] = [];
+  for (const entry of plugins ?? []) {
+    if (!isAppendedPlugin(entry, shippedSrcs)) {
+      continue;
+    }
+    let position: MenuPosition | undefined = entry.position as MenuPosition;
+    if (kind !== 'menu' || typeof entry.position === 'number') {
+      position = undefined;
+    }
+    parsed.push({
+      ...entry,
+      position,
+      kind,
+      active: entry.active ?? false,
+      activeByDefault: entry.active ?? entry.activeByDefault ?? false,
+    });
+  }
+  return parsed;
 }
 
 /** The `<open-scd>` custom element is the main entry point of the
@@ -310,42 +367,21 @@ export class OpenSCD extends LitElement {
   }
 
   /**
-   * @prop {PluginSet} plugins - Set of plugins that are used by OpenSCD
+   * @prop plugins - Set from outside, or loaded from /conf/customer-plugins.json when unset.
    */
-  @property({ type: Object }) plugins: PluginSet = { menu: [], editor: [] };
+  @property({ type: Object })
+  plugins?: ListedPluginSet;
 
   get parsedPlugins(): Plugin[] {
-    const menuPlugins: Plugin[] = (this.plugins.menu as MenuPluginConfig[]).map(
-      (plugin: MenuPluginConfig): Plugin => {
-        let newPosition: MenuPosition | undefined =
-          plugin.position as MenuPosition;
-        if (typeof plugin.position === 'number') {
-          newPosition = undefined;
-        }
-
-        return {
-          ...plugin,
-          position: newPosition,
-          kind: 'menu' as PluginKind,
-          active: plugin.active ?? false,
-        };
-      }
+    const plugins = this.plugins ?? {};
+    const shippedSrcs = new Set(
+      this.getBuiltInPlugins().map(plugin => plugin.src)
     );
-
-    const editorPlugins: Plugin[] = (
-      this.plugins.editor as EditorPluginConfig[]
-    ).map((plugin: EditorPluginConfig): Plugin => {
-      const editorPlugin: Plugin = {
-        ...plugin,
-        position: undefined,
-        kind: 'editor' as PluginKind,
-        active: plugin.active ?? false,
-      };
-      return editorPlugin;
-    });
-
-    const allPlugnis = [...menuPlugins, ...editorPlugins];
-    return allPlugnis;
+    return [
+      ...appendedPlugins(plugins.menu, 'menu', shippedSrcs),
+      ...appendedPlugins(plugins.editor, 'editor', shippedSrcs),
+      ...appendedPlugins(plugins.validator, 'validator', shippedSrcs),
+    ];
   }
 
   private updateStoredPlugins(newPlugins: Plugin[]) {
@@ -425,19 +461,48 @@ export class OpenSCD extends LitElement {
     this.updateStoredPlugins(newPlugins);
   }
 
+  private async loadCustomerPlugins(): Promise<void> {
+    let response: Response;
+    try {
+      response = await fetch('/conf/customer-plugins.json');
+    } catch {
+      return;
+    }
+    if (!response.ok) {
+      return;
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = await response.json();
+    } catch (reason) {
+      console.warn('Invalid /conf/customer-plugins.json', reason);
+      return;
+    }
+    if (!isCustomerPluginSet(parsed)) {
+      console.warn('Invalid /conf/customer-plugins.json');
+      return;
+    }
+    this.plugins = parsed;
+  }
+
   private async loadPlugins(): Promise<void> {
     await this.removeLegacyWorkboxCaches();
+    if (this.plugins == null) {
+      await this.loadCustomerPlugins();
+    }
 
     const localPluginConfigs = this.getPluginConfigsFromLocalStorage();
+    const catalog = [...this.getBuiltInPlugins(), ...this.parsedPlugins];
 
     const overwritesOfBultInPlugins = localPluginConfigs.filter(p => {
-      return this.getBuiltInPlugins().some(b => b.src === p.src);
+      return catalog.some(b => b.src === p.src);
     });
 
     const userInstalledPlugins = localPluginConfigs.filter(p => {
-      return !this.getBuiltInPlugins().some(b => b.src === p.src);
+      return !catalog.some(b => b.src === p.src);
     });
-    const mergedBuiltInPlugins = this.getBuiltInPlugins().map(builtInPlugin => {
+    const mergedBuiltInPlugins = catalog.map(builtInPlugin => {
       const overwrite = overwritesOfBultInPlugins.find(
         p => p.src === builtInPlugin.src
       );
