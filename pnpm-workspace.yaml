@@ -1,6 +1,6 @@
 saveExact: true
 overrides:
-  "@compas-oscd/open-scd": 0.36.2
+  "@compas-oscd/open-scd": 0.37.0
 minimumReleaseAge: 4320 # 3 days
 allowBuilds:
   core-js-bundle: true
