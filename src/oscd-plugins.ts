@@ -65,6 +65,8 @@ export function registerOscdPlugins() {
   for (const [src, pluginConstructor] of Object.entries(plugins)) {
     const tag = pluginTag(src);
 
-    customElements.define(tag, pluginConstructor);
+    if (!customElements.get(tag)) {
+      customElements.define(tag, pluginConstructor);
+    }
   }
 }

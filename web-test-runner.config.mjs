@@ -5,7 +5,16 @@ import process from 'process';
 
 export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
   /** we run test directly on TypeScript files */
-  plugins: [esbuildPlugin({ ts: true, json: true })],
+  plugins: [
+    esbuildPlugin({ ts: true }),
+    {
+      name: 'test-modules',
+      resolveImport({ source }) {
+        if (source === 'panzoom') return '/test/mock-panzoom.js';
+        if (source === '../package.json') return '/test/package-json.js';
+      },
+    },
+  ],
 
   /** Resolve bare module imports */
   nodeResolve: {
