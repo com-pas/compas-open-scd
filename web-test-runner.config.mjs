@@ -7,17 +7,14 @@ import process from 'process';
 export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
   /** we run test directly on TypeScript files */
   plugins: [
+    esbuildPlugin({ ts: true, json: true }),
     {
-      // panzoom is CommonJS. The browser rejects its default import from
-      // SingleLineDiagram.js, so any test that loads OpenSCD fails to import.
-      name: 'panzoom-esm',
+      name: 'test-modules',
       resolveImport({ source }) {
-        if (source === 'panzoom') {
-          return '/test/fixtures/panzoom.js';
-        }
+        if (source === 'panzoom') return '/test/mock-panzoom.js';
+        if (source === '../package.json') return '/test/package-json.js';
       },
     },
-    esbuildPlugin({ ts: true, json: true }),
     {
       // esbuild 0.12 rewrites .json into a module. scl-lib fetches nsd.json
       // and parses it with response.json(), so that file must stay raw JSON.

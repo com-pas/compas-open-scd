@@ -5,13 +5,12 @@ import {
   newUserInfoEvent,
 } from '../../../src/compas/foundation.js';
 
-// TODO: Reenable test, currenctly failing because of 'panzoom' import in SLD plugin
-// import { OpenSCD } from '../../../src/open-scd.js';
-// import '../../../src/open-scd.js';
+import { OpenSCD } from '../../../src/open-scd.js';
+import '../../../src/open-scd.js';
 import { CompasLayout } from '../../../src/addons/CompasLayout.js';
 
-describe.skip('compas-foundation', () => {
-  let element: any;
+describe('compas-foundation', () => {
+  let element: OpenSCD;
 
   beforeEach(async () => {
     element = await fixture(html`<open-scd></open-scd>`);
