@@ -6,6 +6,9 @@ import process from 'process';
 export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
   /** we run test directly on TypeScript files */
   plugins: [
+    // Do not set json: true. esbuild then rewrites every .json response into
+    // a module, so fetch().json() fails (scl-lib nsd.json and others).
+    // The ../package.json import is redirected to /test/package-json.js below.
     esbuildPlugin({ ts: true }),
     {
       name: 'test-modules',
@@ -44,6 +47,7 @@ export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
         'test/unit/compas-services/*.test.ts',
         'test/unit/compas-wizards/*.test.ts',
         'test/unit/Plugging.test.ts',
+        'test/unit/open-scd.test.ts',
       ],
     },
     {
