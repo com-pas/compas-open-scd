@@ -1,33 +1,17 @@
 // import { playwrightLauncher } from '@web/test-runner-playwright';
 import { esbuildPlugin } from '@web/dev-server-esbuild';
-import fs from 'fs';
 import path from 'path';
 import process from 'process';
 
 export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
   /** we run test directly on TypeScript files */
   plugins: [
-    esbuildPlugin({ ts: true, json: true }),
+    esbuildPlugin({ ts: true }),
     {
       name: 'test-modules',
       resolveImport({ source }) {
         if (source === 'panzoom') return '/test/mock-panzoom.js';
         if (source === '../package.json') return '/test/package-json.js';
-      },
-    },
-    {
-      // esbuild 0.12 rewrites .json into a module. scl-lib fetches nsd.json
-      // and parses it with response.json(), so that file must stay raw JSON.
-      name: 'raw-nsd-json',
-      transform(context) {
-        if (!context.path.endsWith('/foundation/nsd.json')) {
-          return;
-        }
-        const filePath = path.join(
-          process.cwd(),
-          decodeURIComponent(context.path).replace(/^[/\\]/, '')
-        );
-        return fs.readFileSync(filePath, 'utf8');
       },
     },
   ],
