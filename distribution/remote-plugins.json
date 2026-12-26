@@ -118,9 +118,9 @@
     },
     {
       "name": "oscd-editor-ied",
-      "url": "https://api.github.com/repos/OMICRONEnergyOSS/oscd-editor-ied/contents/oscd-editor-ied.js?ref=4be8dd799f0710a0044b57ef74ce9a24e7d09916",
+      "url": "https://api.github.com/repos/OMICRONEnergyOSS/oscd-editor-ied/contents/oscd-editor-ied.js?ref=c91599fd9dc88f168d1a3f5ecd4bd793fd19228b",
       "dest": "compas-OMICRONEnergyOSS-plugins/oscd-editor-ied/oscd-editor-ied.js",
-      "sha256": "46bc6832a63adac1a9e23c01a3627a9976f39bfe2310da7883b731b7e647d3dd",
+      "sha256": "fb8fea7600b665eb3ddd6618d054c730435d85f0e3dbce1c609df5d414d5639f",
       "assets": [
         {
           "path": "assets/nsd-BZ5JISRf.json",
